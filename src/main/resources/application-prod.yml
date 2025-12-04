@@ -1,0 +1,32 @@
+server:
+    port: 8080
+
+spring:
+    datasource:
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        url: ${VARDOONG_DB_URL}
+        username: ${VARDOONG_DB_USERNAME}
+        password: ${VARDOONG_DB_PASSWORD}
+        hikari:
+            maximum-pool-size: 5
+    jpa:
+        database: mysql # 자동감지되는데, 명시 해 줌
+        hibernate:
+            # JPA 가 앱 실행 시 DDL (테이블 생성/수정) 관련해서 뭘 할지 지정 (validate: db 구조랑 엔티티 일치 여부 확인)
+            ddl-auto: validate
+        properties:
+            hibernate:
+                format_sql: true # sql 예쁘게 찍음 (안하면 한줄로 찍음)
+
+logging:
+    level:
+        org.hibernate.SQL: error
+        org.hibernate.orm.jdbc.bind: trace  # 파라미터 바인딩 로깅
+        org.hibernate.orm.jdbc.extract: trace  # 결과 추출 로깅
+
+custom:
+    swagger:
+        url: http://localhost:8502
+    jwt:
+        expiration: 86400 #초 (1일)
+        secret: ${VARDOONG_JWT_SECRET}

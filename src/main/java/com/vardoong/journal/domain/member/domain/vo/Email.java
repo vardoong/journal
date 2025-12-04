@@ -1,0 +1,21 @@
+package com.vardoong.journal.domain.member.domain.vo;
+
+import jakarta.persistence.Embeddable;
+
+@Embeddable
+public record Email(String value) {
+
+    public Email {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException("이메일은 필수입니다.");
+        }
+        if (!value.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
+            throw new IllegalArgumentException("이메일 형식이 올바르지 않습니다.");
+        }
+    }
+
+    @Override
+    public String toString() {
+        return value;
+    }
+}

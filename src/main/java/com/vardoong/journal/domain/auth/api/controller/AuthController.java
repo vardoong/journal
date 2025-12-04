@@ -1,0 +1,49 @@
+package com.vardoong.journal.domain.auth.api.controller;
+
+import com.vardoong.journal.domain.auth.api.dto.request.LoginRequest;
+import com.vardoong.journal.domain.auth.api.dto.request.SignupRequest;
+import com.vardoong.journal.domain.auth.api.dto.response.TokenResponse;
+import com.vardoong.journal.domain.auth.application.service.AuthService;
+import com.vardoong.journal.global.annotation.CommonErrorResponses;
+import com.vardoong.journal.global.response.ResponseFactory;
+import com.vardoong.journal.global.response.ResultResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/v1/auth")
+@RequiredArgsConstructor
+public class AuthController {
+
+    private final AuthService authService;
+
+    @PostMapping("/signup")
+    @Operation(summary = "회원가입", description = "회원가입 후 토큰을 반환합니다.")
+    @CommonErrorResponses
+    @ApiResponse(responseCode = "200", description = "회원가입 성공",
+            content = @Content(schema = @Schema(implementation = TokenResponse.class)))
+    public ResponseEntity<ResultResponse<TokenResponse>> signup(@Valid @RequestBody SignupRequest request) {
+        String token = authService.signup(request);
+        return ResponseFactory.ok(new TokenResponse(token));
+    }
+
+    @PostMapping("/login")
+    @Operation(summary = "로그인", description = "로그인 성공시 토큰을 반환합니다.")
+    @CommonErrorResponses
+    @ApiResponse(responseCode = "200", description = "로그인 성공",
+            content = @Content(schema = @Schema(implementation = TokenResponse.class)))
+    public ResponseEntity<ResultResponse<TokenResponse>> login(@Valid @RequestBody LoginRequest request) {
+        String token = authService.login(request);
+        return ResponseFactory.ok(new TokenResponse(token));
+    }
+
+}

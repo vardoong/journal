@@ -1,0 +1,21 @@
+package com.vardoong.journal.domain.member.domain.model;
+
+import com.vardoong.journal.domain.member.domain.vo.Email;
+import com.vardoong.journal.domain.member.domain.vo.MobileNo;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface MemberRepository {
+    boolean existsByEmail(Email email);
+
+    Optional<Member> findByEmail(Email email);
+
+    boolean existsByMobileNo(MobileNo mobileNo);
+
+    Optional<Member> findById(Long id);
+
+    List<Member> findAll();
+
+    Member save(Member member);
+}
