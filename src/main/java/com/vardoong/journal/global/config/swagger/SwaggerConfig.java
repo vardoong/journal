@@ -33,17 +33,18 @@ public class SwaggerConfig {
 
         // 도메인별 추가
         String[][] groupAndPath = new String[][]{
-                // 일반
-                {"001. 인증", "/v1/auth/**"},
-                {"002. 회원", "/v1/members/**"},
-                // 관리자
-                {"502. 회원", "/v1/admin/members/**"},
+                {"001. === 일반 ===", ""},
+                {"002. 인증", "/v1/auth/**"},
+                {"003. 회원", "/v1/members/**"},
+
+                {"501. === 관리자 ===", ""},
+                {"503. 회원", "/v1/admin/members/**"},
         };
 
         for (String[] arr : groupAndPath) {
             list.add(
                     GroupedOpenApi.builder()
-                            .group(arr[0] + " API")
+                            .group(arr[0])
                             .pathsToMatch(arr[1])
                             .build()
             );
