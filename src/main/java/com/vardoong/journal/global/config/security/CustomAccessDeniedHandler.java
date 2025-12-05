@@ -31,7 +31,9 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler {
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.getWriter().write(
-                objectMapper.writeValueAsString(ErrorResponse.of(ResponseCode.FORBIDDEN))
+                objectMapper.writeValueAsString(
+                        ErrorResponse.of(ResponseCode.FORBIDDEN)
+                )
         );
     }
 }

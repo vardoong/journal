@@ -39,23 +39,19 @@
 
 ## ✔ 성공 응답 – `ResultResponse`
 
-| 필드        | 설명          |
-|-----------|-------------|
-| code      | 비즈니스 코드     |
-| status    | HTTP Status |
-| message   | 메시지         |
-| data      | 응답 데이터      |
-| timestamp | 발생 시간       |
+| 필드      | 설명      |
+|---------|---------|
+| code    | 비즈니스 코드 |
+| message | 메시지     |
+| data    | 응답 데이터  |
 
 ## ✔ 실패 응답 – `ErrorResponse`
 
-| 필드          | 설명          |
-|-------------|-------------|
-| code        | 에러 코드       |
-| status      | HTTP Status |
-| message     | 메시지         |
-| timestamp   | 발생 시간       |
-| errorFields | 필드 오류 정보    |
+| 필드          | 설명       |
+|-------------|----------|
+| code        | 에러 코드    |
+| message     | 메시지      |
+| errorFields | 필드 오류 정보 |
 
 > Swagger에는 `@CommonErrorResponses` 어노테이션으로 공통 오류를 자동 등록한다.
 

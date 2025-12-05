@@ -1,69 +1,92 @@
 package com.vardoong.journal.global.response;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.ConstraintViolation;
+import lombok.Builder;
 import lombok.Getter;
+import org.springframework.validation.BindingResult;
 
-import java.time.Instant;
 import java.util.List;
 
 @Getter
+@Builder
+@Schema(description = "에러 응답 형태")
 public class ErrorResponse {
 
-    @Schema(description = "응답 상태 코드", implementation = ResponseCode.class)
-    private final String code;
+    @Schema(description = "응답 코드", example = "AUTH-1003")
+    private String code;
 
-    @Schema(description = "http status 값")
-    private final int status;
+    @Schema(description = "에러 메시지", example = "존재하지 않는 사용자입니다.")
+    private String message;
 
-    @Schema(description = "에러 메시지")
-    private final String message;
+    @Schema(description = "필드 검증 에러 목록", nullable = true)
+    private List<FieldError> fieldErrors;
 
-    @Schema(description = "에러 발생 시각")
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", timezone = "UTC")
-    private final Instant timestamp;
-
-    @Schema(description = "필드 에러 목록", nullable = true)
-    private final List<FieldErrorDetail> errorFields;
-
-    private ErrorResponse(String code, String message, List<FieldErrorDetail> errorFields, int status) {
-        this.code = code;
-        this.status = status;
-        this.message = message;
-        this.errorFields = errorFields;
-        this.timestamp = Instant.now();
-    }
-
+    // 공통
     public static ErrorResponse of(ResponseCode responseCode) {
-        return new ErrorResponse(
-                responseCode.name(),
-                responseCode.getMessage(),
-                null,
-                responseCode.getHttpStatus().value()
-        );
+        return ErrorResponse.builder()
+                .code(responseCode.getFullCode())
+                .message(responseCode.getMessage())
+                .build();
     }
 
-    public static ErrorResponse of(ResponseCode responseCode, List<FieldErrorDetail> errors) {
-        return new ErrorResponse(
-                responseCode.name(),
-                responseCode.getMessage(),
-                errors,
-                responseCode.getHttpStatus().value()
-        );
+    // 공통 + 추가 메세지 포함
+    public static ErrorResponse of(ResponseCode responseCode, String detailMessage) {
+        return ErrorResponse.builder()
+                .code(responseCode.getFullCode())
+                .message(detailMessage)
+                .build();
     }
 
-    public static ErrorResponse of(ResponseCode responseCode, String customMessage) {
-        return new ErrorResponse(
-                responseCode.name(),
-                customMessage,
-                null,
-                responseCode.getHttpStatus().value()
-        );
+    // @Valid 실패 (BindingResult)
+    public static ErrorResponse of(ResponseCode responseCode, BindingResult bindingResult) {
+        return ErrorResponse.builder()
+                .code(responseCode.getFullCode())
+                .message(responseCode.getMessage())
+                .fieldErrors(FieldError.of(bindingResult))
+                .build();
     }
 
-    @Schema(description = "필드 에러 세부사항")
-    public record FieldErrorDetail(
-            @Schema(description = "에러가 발생한 필드명") String field,
-            @Schema(description = "에러 사유") String reason
-    ) {}
+    // @Valid 실패 (ConstraintViolation)
+    public static ErrorResponse of(ResponseCode responseCode, java.util.Set<ConstraintViolation<?>> violations) {
+        return ErrorResponse.builder()
+                .code(responseCode.getFullCode())
+                .message(responseCode.getMessage())
+                .fieldErrors(FieldError.of(violations))
+                .build();
+    }
+
+    @Schema(description = "필드 단위 검증 에러")
+    @Getter
+    @Builder
+    public static class FieldError {
+        @Schema(description = "필드명", example = "email")
+        private final String field;
+
+        @Schema(description = "거부된 값", example = "not-an-email")
+        private final String value;
+
+        @Schema(description = "에러 사유", example = "이메일 형식이 아닙니다.")
+        private final String reason;
+
+        public static List<FieldError> of(BindingResult bindingResult) {
+            return bindingResult.getFieldErrors().stream()
+                    .map(error -> FieldError.builder()
+                            .field(error.getField())
+                            .value(error.getRejectedValue() == null ? "" : error.getRejectedValue().toString())
+                            .reason(error.getDefaultMessage())
+                            .build())
+                    .toList();
+        }
+
+        public static List<FieldError> of(java.util.Set<ConstraintViolation<?>> violations) {
+            return violations.stream()
+                    .map(violation -> FieldError.builder()
+                            .field(violation.getPropertyPath().toString())
+                            .value(violation.getInvalidValue() == null ? "" : violation.getInvalidValue().toString())
+                            .reason(violation.getMessage())
+                            .build())
+                    .toList();
+        }
+    }
 }
