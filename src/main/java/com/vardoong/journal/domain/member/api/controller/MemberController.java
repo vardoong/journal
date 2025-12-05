@@ -11,6 +11,8 @@ import com.vardoong.journal.global.dto.LoginUser;
 import com.vardoong.journal.global.response.ResponseFactory;
 import com.vardoong.journal.global.response.ResultResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +32,8 @@ public class MemberController {
     @PutMapping
     @Operation(summary = "내 정보 수정", description = "로그인 유저의 회원 정보 수정")
     @CommonErrorResponses
-    @ApiResponse(responseCode = "200", description = "성공")
+    @ApiResponse(responseCode = "200", description = "성공",
+            content = @Content(schema = @Schema(implementation = ResultResponse.class)))
     public ResponseEntity<ResultResponse<Void>> updateMember(
             @AuthenticationPrincipal LoginUser loginUser,
             @Valid @RequestBody MemberUpdateRequest request
@@ -43,7 +46,8 @@ public class MemberController {
     @GetMapping("/me")
     @Operation(summary = "내 정보 조회", description = "내 정보 조회")
     @CommonErrorResponses
-    @ApiResponse(responseCode = "200", description = "성공")
+    @ApiResponse(responseCode = "200", description = "성공",
+            content = @Content(schema = @Schema(implementation = MemberDetailResponse.class)))
     public ResponseEntity<ResultResponse<MemberDetailResponse>> getMe(
             @AuthenticationPrincipal LoginUser loginUser
     ) {

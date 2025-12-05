@@ -65,7 +65,8 @@ public class MemberAdminController {
     @PutMapping("/{memberId}")
     @Operation(summary = "회원 정보 수정", description = "요청 id 의 회원 정보를 수정")
     @CommonErrorResponses
-    @ApiResponse(responseCode = "200", description = "성공")
+    @ApiResponse(responseCode = "200", description = "성공",
+            content = @Content(schema = @Schema(implementation = ResultResponse.class)))
     public ResponseEntity<ResultResponse<Void>> updateMember(
             @PathVariable Long memberId,
             @Valid @RequestBody MemberUpdateRequest request
