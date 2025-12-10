@@ -6,7 +6,10 @@ import com.vardoong.journal.domain.member.domain.vo.Email;
 import com.vardoong.journal.domain.member.domain.vo.MobileNo;
 import com.vardoong.journal.global.entity.BaseAuditEntity;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -16,7 +19,6 @@ import java.util.function.Consumer;
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
-@Setter
 @Entity
 @Table(name = "member")
 public class Member extends BaseAuditEntity {
@@ -55,8 +57,12 @@ public class Member extends BaseAuditEntity {
     @OneToMany(fetch = FetchType.EAGER, mappedBy = "member", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<MemberRole> roles = new HashSet<>();
 
+    public void changeName(String newName) {
+        this.name = newName;
+    }
+
     public void update(MemberUpdateRequest request) {
-        applyIfHasText(request.name(), this::setName);
+        applyIfHasText(request.name(), this::changeName);
 
         String road = request.roadNameAddr();
         String dtl = request.dtlAddr();
