@@ -1,5 +1,6 @@
 package com.vardoong.journal.domain.member.domain.model;
 
+import com.vardoong.journal.domain.member.domain.exception.MemberNotFoundException;
 import com.vardoong.journal.domain.member.domain.vo.Email;
 import com.vardoong.journal.domain.member.domain.vo.MobileNo;
 
@@ -18,4 +19,8 @@ public interface MemberRepository {
     List<Member> findAll();
 
     Member save(Member member);
+
+    default Member findOrThrow(Long id) {
+        return findById(id).orElseThrow(() -> new MemberNotFoundException(id));
+    }
 }

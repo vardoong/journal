@@ -16,7 +16,15 @@ public class ResponseFactory {
         return ResponseEntity.ok(ResultResponse.success(data));
     }
 
-    public static <T> ResponseEntity<ResultResponse<T>> ok(String message, T data) {
-        return ResponseEntity.ok(ResultResponse.success(message, data));
+    public static ResponseEntity<ErrorResponse> error(ResponseCode responseCode) {
+        return ResponseEntity
+                .status(responseCode.getHttpStatus())
+                .body(ErrorResponse.of(responseCode));
+    }
+
+    public static ResponseEntity<ErrorResponse> error(ResponseCode responseCode, String message) {
+        return ResponseEntity
+                .status(responseCode.getHttpStatus())
+                .body(ErrorResponse.of(responseCode, message));
     }
 }

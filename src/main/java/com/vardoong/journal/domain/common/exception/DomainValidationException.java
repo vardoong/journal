@@ -1,4 +1,4 @@
-package com.vardoong.journal.global.exception;
+package com.vardoong.journal.domain.common.exception;
 
 public class DomainValidationException extends DomainException {
 

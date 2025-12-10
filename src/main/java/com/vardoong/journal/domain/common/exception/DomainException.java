@@ -1,4 +1,4 @@
-package com.vardoong.journal.global.exception;
+package com.vardoong.journal.domain.common.exception;
 
 public class DomainException extends RuntimeException {
     public DomainException(String message) {

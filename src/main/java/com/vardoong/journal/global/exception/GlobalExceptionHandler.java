@@ -1,11 +1,12 @@
 package com.vardoong.journal.global.exception;
 
+import com.vardoong.journal.domain.common.exception.*;
 import com.vardoong.journal.global.response.ErrorResponse;
 import com.vardoong.journal.global.response.ResponseCode;
+import com.vardoong.journal.global.response.ResponseFactory;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -37,8 +38,7 @@ public class GlobalExceptionHandler {
                 ex
         );
 
-        return ResponseEntity.status(responseCode.getHttpStatus())
-                .body(ErrorResponse.of(responseCode));
+        return ResponseFactory.error(responseCode);
     }
 
     // 도메인 공통 에러들 (Domain**)
@@ -47,19 +47,17 @@ public class GlobalExceptionHandler {
             DomainNotFoundException ex,
             HttpServletRequest request
     ) {
-        ResponseCode code = ResponseCode.NOT_FOUND;
+        ResponseCode responseCode = ResponseCode.NOT_FOUND;
 
         log.warn(
                 "[DOMAIN-NOT-FOUND] code={}, path={}, method={}, message={}",
-                code.getCode(),
+                responseCode.getCode(),
                 request.getRequestURI(),
                 request.getMethod(),
                 ex.getMessage()
         );
 
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body(ErrorResponse.of(code));
+        return ResponseFactory.error(responseCode, ex.getMessage());
     }
 
     @ExceptionHandler(DomainDuplicateException.class)
@@ -67,19 +65,17 @@ public class GlobalExceptionHandler {
             DomainDuplicateException ex,
             HttpServletRequest request
     ) {
-        ResponseCode code = ResponseCode.DUPLICATE;
+        ResponseCode responseCode = ResponseCode.DUPLICATE;
 
         log.warn(
                 "[DOMAIN-DUPLICATE] code={}, path={}, method={}, message={}",
-                code.getCode(),
+                responseCode.getCode(),
                 request.getRequestURI(),
                 request.getMethod(),
                 ex.getMessage()
         );
 
-        return ResponseEntity
-                .status(HttpStatus.CONFLICT)
-                .body(ErrorResponse.of(code));
+        return ResponseFactory.error(responseCode);
     }
 
     @ExceptionHandler(DomainValidationException.class)
@@ -87,19 +83,17 @@ public class GlobalExceptionHandler {
             DomainValidationException ex,
             HttpServletRequest request
     ) {
-        ResponseCode code = ResponseCode.VALIDATION_FAILED;
+        ResponseCode responseCode = ResponseCode.VALIDATION_FAILED;
 
         log.warn(
                 "[DOMAIN-VALIDATION] code={}, path={}, method={}, message={}",
-                code.getCode(),
+                responseCode.getCode(),
                 request.getRequestURI(),
                 request.getMethod(),
                 ex.getMessage()
         );
 
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(ErrorResponse.of(code));
+        return ResponseFactory.error(responseCode);
     }
 
     @ExceptionHandler(DomainStateException.class)
@@ -107,11 +101,11 @@ public class GlobalExceptionHandler {
             DomainStateException ex,
             HttpServletRequest request
     ) {
-        ResponseCode code = ResponseCode.CONFLICT;
+        ResponseCode responseCode = ResponseCode.CONFLICT;
 
         log.error(
                 "[DOMAIN-STATE] code={}, path={}, method={}, message={}, exception={}",
-                code.getCode(),
+                responseCode.getCode(),
                 request.getRequestURI(),
                 request.getMethod(),
                 ex.getMessage(),
@@ -119,16 +113,13 @@ public class GlobalExceptionHandler {
                 ex
         );
 
-        return ResponseEntity
-                .status(HttpStatus.CONFLICT)
-                .body(ErrorResponse.of(code));
+        return ResponseFactory.error(responseCode);
     }
 
     @ExceptionHandler(DomainAccessDeniedException.class)
     public ResponseEntity<ErrorResponse> handleDomainAccess(DomainAccessDeniedException ex) {
-        return ResponseEntity
-                .status(HttpStatus.FORBIDDEN)
-                .body(ErrorResponse.of(ResponseCode.UNAUTHORIZED_ACCESS));
+        ResponseCode responseCode = ResponseCode.UNAUTHORIZED_ACCESS;
+        return ResponseFactory.error(responseCode);
     }
 
     // @Valid 실패 (RequestBody 검증 실패, RequestParam 검증 실패)
@@ -150,7 +141,8 @@ public class GlobalExceptionHandler {
                         .toList()
         );
 
-        return ResponseEntity.status(responseCode.getHttpStatus())
+        return ResponseEntity
+                .status(responseCode.getHttpStatus())
                 .body(ErrorResponse.of(responseCode, bindingResult));
     }
 
@@ -172,7 +164,8 @@ public class GlobalExceptionHandler {
                         .toList()
         );
 
-        return ResponseEntity.status(responseCode.getHttpStatus())
+        return ResponseEntity
+                .status(responseCode.getHttpStatus())
                 .body(ErrorResponse.of(responseCode, ex.getConstraintViolations()));
     }
 
@@ -191,8 +184,7 @@ public class GlobalExceptionHandler {
                 ex
         );
 
-        return ResponseEntity.status(responseCode.getHttpStatus())
-                .body(ErrorResponse.of(responseCode));
+        return ResponseFactory.error(responseCode);
     }
 
     // 인증 실패 (401 Unauthorized)
@@ -210,8 +202,7 @@ public class GlobalExceptionHandler {
                 ex
         );
 
-        return ResponseEntity.status(responseCode.getHttpStatus())
-                .body(ErrorResponse.of(responseCode));
+        return ResponseFactory.error(responseCode);
     }
 
     // 권한 거부 (403 Forbidden)
@@ -229,8 +220,7 @@ public class GlobalExceptionHandler {
                 ex
         );
 
-        return ResponseEntity.status(responseCode.getHttpStatus())
-                .body(ErrorResponse.of(responseCode));
+        return ResponseFactory.error(responseCode);
     }
 
     // 도메인 계층(VO 등)에서 발생한 IllegalArgumentException 처리
@@ -248,8 +238,7 @@ public class GlobalExceptionHandler {
                 ex
         );
 
-        return ResponseEntity.status(responseCode.getHttpStatus())
-                .body(ErrorResponse.of(responseCode, ex.getMessage()));
+        return ResponseFactory.error(responseCode, ex.getMessage());
     }
 
     // 나머지 모든 예외 (예비용)
@@ -267,7 +256,6 @@ public class GlobalExceptionHandler {
                 ex
         );
 
-        return ResponseEntity.status(responseCode.getHttpStatus())
-                .body(ErrorResponse.of(responseCode));
+        return ResponseFactory.error(responseCode);
     }
 }
