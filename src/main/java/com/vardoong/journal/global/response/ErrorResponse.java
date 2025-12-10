@@ -25,7 +25,7 @@ public class ErrorResponse {
     // 공통
     public static ErrorResponse of(ResponseCode responseCode) {
         return ErrorResponse.builder()
-                .code(responseCode.getFullCode())
+                .code(responseCode.getCode())
                 .message(responseCode.getMessage())
                 .build();
     }
@@ -33,7 +33,7 @@ public class ErrorResponse {
     // 공통 + 추가 메세지 포함
     public static ErrorResponse of(ResponseCode responseCode, String detailMessage) {
         return ErrorResponse.builder()
-                .code(responseCode.getFullCode())
+                .code(responseCode.getCode())
                 .message(detailMessage)
                 .build();
     }
@@ -41,7 +41,7 @@ public class ErrorResponse {
     // @Valid 실패 (BindingResult)
     public static ErrorResponse of(ResponseCode responseCode, BindingResult bindingResult) {
         return ErrorResponse.builder()
-                .code(responseCode.getFullCode())
+                .code(responseCode.getCode())
                 .message(responseCode.getMessage())
                 .fieldErrors(FieldError.of(bindingResult))
                 .build();
@@ -50,7 +50,7 @@ public class ErrorResponse {
     // @Valid 실패 (ConstraintViolation)
     public static ErrorResponse of(ResponseCode responseCode, java.util.Set<ConstraintViolation<?>> violations) {
         return ErrorResponse.builder()
-                .code(responseCode.getFullCode())
+                .code(responseCode.getCode())
                 .message(responseCode.getMessage())
                 .fieldErrors(FieldError.of(violations))
                 .build();

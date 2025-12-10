@@ -3,7 +3,7 @@ package com.vardoong.journal.domain.member.application.service;
 import com.vardoong.journal.domain.member.api.dto.request.MemberUpdateRequest;
 import com.vardoong.journal.domain.member.domain.model.Member;
 import com.vardoong.journal.domain.member.domain.model.MemberRepository;
-import com.vardoong.journal.global.exception.AuthException;
+import com.vardoong.journal.global.exception.CommonException;
 import com.vardoong.journal.global.response.ResponseCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,7 +18,7 @@ public class MemberCommandService {
 
     public void updateMember(Long memberId, MemberUpdateRequest request) {
         Member member = memberRepository.findById(memberId)
-                .orElseThrow(() -> new AuthException(ResponseCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new CommonException(ResponseCode.USER_NOT_FOUND));
 
         member.update(request);
     }

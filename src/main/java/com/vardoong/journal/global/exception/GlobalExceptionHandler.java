@@ -5,6 +5,7 @@ import com.vardoong.journal.global.response.ResponseCode;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -27,7 +28,7 @@ public class GlobalExceptionHandler {
 
         log.error(
                 "[BUSINESS-EX] code={}, httpStatus={}, path={}, method={}, message={}, exception={}",
-                responseCode.getFullCode(),
+                responseCode.getCode(),
                 responseCode.getHttpStatus().value(),
                 request.getRequestURI(),
                 request.getMethod(),
@@ -38,6 +39,96 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(responseCode.getHttpStatus())
                 .body(ErrorResponse.of(responseCode));
+    }
+
+    // 도메인 공통 에러들 (Domain**)
+    @ExceptionHandler(DomainNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleDomainNotFound(
+            DomainNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        ResponseCode code = ResponseCode.NOT_FOUND;
+
+        log.warn(
+                "[DOMAIN-NOT-FOUND] code={}, path={}, method={}, message={}",
+                code.getCode(),
+                request.getRequestURI(),
+                request.getMethod(),
+                ex.getMessage()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ErrorResponse.of(code));
+    }
+
+    @ExceptionHandler(DomainDuplicateException.class)
+    public ResponseEntity<ErrorResponse> handleDomainDuplicate(
+            DomainDuplicateException ex,
+            HttpServletRequest request
+    ) {
+        ResponseCode code = ResponseCode.DUPLICATE;
+
+        log.warn(
+                "[DOMAIN-DUPLICATE] code={}, path={}, method={}, message={}",
+                code.getCode(),
+                request.getRequestURI(),
+                request.getMethod(),
+                ex.getMessage()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ErrorResponse.of(code));
+    }
+
+    @ExceptionHandler(DomainValidationException.class)
+    public ResponseEntity<ErrorResponse> handleDomainValidation(
+            DomainValidationException ex,
+            HttpServletRequest request
+    ) {
+        ResponseCode code = ResponseCode.VALIDATION_FAILED;
+
+        log.warn(
+                "[DOMAIN-VALIDATION] code={}, path={}, method={}, message={}",
+                code.getCode(),
+                request.getRequestURI(),
+                request.getMethod(),
+                ex.getMessage()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ErrorResponse.of(code));
+    }
+
+    @ExceptionHandler(DomainStateException.class)
+    public ResponseEntity<ErrorResponse> handleDomainState(
+            DomainStateException ex,
+            HttpServletRequest request
+    ) {
+        ResponseCode code = ResponseCode.CONFLICT;
+
+        log.error(
+                "[DOMAIN-STATE] code={}, path={}, method={}, message={}, exception={}",
+                code.getCode(),
+                request.getRequestURI(),
+                request.getMethod(),
+                ex.getMessage(),
+                ex.getClass().getSimpleName(),
+                ex
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ErrorResponse.of(code));
+    }
+
+    @ExceptionHandler(DomainAccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleDomainAccess(DomainAccessDeniedException ex) {
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(ErrorResponse.of(ResponseCode.UNAUTHORIZED_ACCESS));
     }
 
     // @Valid 실패 (RequestBody 검증 실패, RequestParam 검증 실패)
@@ -51,7 +142,7 @@ public class GlobalExceptionHandler {
 
         log.warn(
                 "[VALIDATION-EX] code={}, path={}, method={}, fieldErrors={}",
-                responseCode.getFullCode(),
+                responseCode.getCode(),
                 request.getRequestURI(),
                 request.getMethod(),
                 bindingResult.getFieldErrors().stream()
@@ -73,7 +164,7 @@ public class GlobalExceptionHandler {
 
         log.warn(
                 "[CONSTRAINT-EX] code={}, path={}, method={}, violations={}",
-                responseCode.getFullCode(),
+                responseCode.getCode(),
                 request.getRequestURI(),
                 request.getMethod(),
                 ex.getConstraintViolations().stream()
@@ -92,7 +183,7 @@ public class GlobalExceptionHandler {
 
         log.warn(
                 "[REQUEST-EX] code={}, path={}, method={}, message={}, exception={}",
-                responseCode.getFullCode(),
+                responseCode.getCode(),
                 request.getRequestURI(),
                 request.getMethod(),
                 ex.getMessage(),
@@ -111,7 +202,7 @@ public class GlobalExceptionHandler {
 
         log.warn(
                 "[AUTH-EX] code={}, path={}, method={}, message={}, exception={}",
-                responseCode.getFullCode(),
+                responseCode.getCode(),
                 request.getRequestURI(),
                 request.getMethod(),
                 ex.getMessage(),
@@ -130,7 +221,7 @@ public class GlobalExceptionHandler {
 
         log.warn(
                 "[ACCESS-EX] code={}, path={}, method={}, message={}, exception={}",
-                responseCode.getFullCode(),
+                responseCode.getCode(),
                 request.getRequestURI(),
                 request.getMethod(),
                 ex.getMessage(),
@@ -149,7 +240,7 @@ public class GlobalExceptionHandler {
 
         log.warn(
                 "[ARGUMENT-EX] code={}, path={}, method={}, message={}, exception={}",
-                responseCode.getFullCode(),
+                responseCode.getCode(),
                 request.getRequestURI(),
                 request.getMethod(),
                 ex.getMessage(),
@@ -168,7 +259,7 @@ public class GlobalExceptionHandler {
 
         log.warn(
                 "[UNKNOWN-EX] code={}, path={}, method={}, message={}, exception={}",
-                responseCode.getFullCode(),
+                responseCode.getCode(),
                 request.getRequestURI(),
                 request.getMethod(),
                 ex.getMessage(),

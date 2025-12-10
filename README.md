@@ -193,3 +193,15 @@ sequenceDiagram
     - 나머지 요청은 인증 필요
 
 ---
+
+# ⛔️ Error Handling / 예외 처리 규칙
+
+- 공통 응답 포맷: `ResponseCode` + `ErrorResponse`
+- 비즈니스 예외: `CommonException(ResponseCode)` 사용 (주로 서비스/컨트롤러 레이어)
+- 도메인 예외: `DomainException` 하위 (`DomainNotFoundException`, `DomainDuplicateException` 등)
+    - 도메인 계층에서는 `ResponseCode` 직접 사용 금지
+    - `GlobalExceptionHandler`에서 도메인 예외 → ResponseCode로 매핑
+- 로그 레벨
+    - 예상 가능한 비즈니스/도메인 에러: WARN
+    - 상태 이상/알 수 없는 에러: ERROR + stack trace
+- 자세한 내용: [docs/error-handling.md](docs/error-handling.md)

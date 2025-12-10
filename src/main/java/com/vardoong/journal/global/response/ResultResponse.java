@@ -21,7 +21,7 @@ public class ResultResponse<T> {
     public static <T> ResultResponse<T> success(T data) {
         ResponseCode responseCode = ResponseCode.OK;
         return ResultResponse.<T>builder()
-                .code(responseCode.getFullCode())
+                .code(responseCode.getCode())
                 .message(responseCode.getMessage())
                 .data(data)
                 .build();
@@ -30,7 +30,7 @@ public class ResultResponse<T> {
     public static <T> ResultResponse<T> success(String message, T data) {
         ResponseCode responseCode = ResponseCode.OK;
         return ResultResponse.<T>builder()
-                .code(responseCode.getFullCode())
+                .code(responseCode.getCode())
                 .message(message)
                 .data(data)
                 .build();

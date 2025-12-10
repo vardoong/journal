@@ -9,7 +9,9 @@ import com.vardoong.journal.domain.member.domain.model.Role;
 import com.vardoong.journal.domain.member.domain.vo.Address;
 import com.vardoong.journal.domain.member.domain.vo.Email;
 import com.vardoong.journal.domain.member.domain.vo.MobileNo;
-import com.vardoong.journal.global.exception.AuthException;
+import com.vardoong.journal.global.exception.CommonException;
+import com.vardoong.journal.global.exception.DomainDuplicateException;
+import com.vardoong.journal.global.exception.DomainNotFoundException;
 import com.vardoong.journal.global.response.ResponseCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -34,12 +36,12 @@ public class AuthService {
         //  1. 중복체크
         //  1-1. 아이디(이메일) 중복 체크
         if (memberRepository.existsByEmail(new Email(request.email()))) {
-            throw new AuthException(ResponseCode.EMAIL_DUPLICATE);
+            throw new DomainDuplicateException("이메일");
         }
 
         // 1-2. 폰번호 중복 체크
         if (memberRepository.existsByMobileNo(new MobileNo(request.mobileNo()))) {
-            throw new AuthException(ResponseCode.MOBILE_DUPLICATE);
+            throw new DomainDuplicateException("핸드폰 번호");
         }
 
         // 2. 비밀번호 암호화
@@ -80,11 +82,11 @@ public class AuthService {
     public String login(LoginRequest request) {
         // 1. 아이디로 회원 조회
         Member member = memberRepository.findByEmail(new Email(request.email()))
-                .orElseThrow(() -> new AuthException(ResponseCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new DomainNotFoundException("회원"));
 
         // 2. 비밀번호 일치 여부 확인
         if (!passwordEncoder.matches(request.password(), member.getPassword())) {
-            throw new AuthException(ResponseCode.PASSWORD_MISMATCH);
+            throw new CommonException(ResponseCode.PASSWORD_MISMATCH);
         }
 
         // 3. 토큰 발급
