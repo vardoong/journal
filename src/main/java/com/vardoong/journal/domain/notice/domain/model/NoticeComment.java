@@ -1,0 +1,50 @@
+package com.vardoong.journal.domain.notice.domain.model;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.vardoong.journal.global.entity.BaseAuditEntity;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import org.hibernate.annotations.ColumnDefault;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Entity
+@Table(name = "notice_comment")
+public class NoticeComment extends BaseAuditEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id", nullable = false)
+    private Long id;
+
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "notice_id", nullable = false)
+    private Notice notice;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_id")
+    @JsonIgnore
+    private NoticeComment parent;
+
+    @OneToMany(mappedBy = "parent")
+    private List<NoticeComment> children = new ArrayList<>();
+
+    @NotNull
+    @Column(name = "content", nullable = false, columnDefinition = "text")
+    private String content;
+
+    @NotNull
+    @ColumnDefault("0")
+    @Column(name = "is_deleted", nullable = false)
+    private Boolean isDeleted = false;
+
+}

@@ -40,6 +40,7 @@ public class SwaggerConfig {
 
                 {"501. === 관리자 ===", ""},
                 {"503. 회원", "/v1/admin/members/**"},
+                {"504. 공지사항", "/v1/admin/notices/**"},
         };
 
         for (String[] arr : groupAndPath) {

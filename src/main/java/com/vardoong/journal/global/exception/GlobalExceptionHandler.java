@@ -12,11 +12,13 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.transaction.TransactionSystemException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import tools.jackson.databind.exc.InvalidFormatException;
 
 @RestControllerAdvice
 @Slf4j
@@ -75,7 +77,7 @@ public class GlobalExceptionHandler {
                 ex.getMessage()
         );
 
-        return ResponseFactory.error(responseCode);
+        return ResponseFactory.error(responseCode, ex.getMessage());
     }
 
     @ExceptionHandler(DomainValidationException.class)
@@ -93,7 +95,7 @@ public class GlobalExceptionHandler {
                 ex.getMessage()
         );
 
-        return ResponseFactory.error(responseCode);
+        return ResponseFactory.error(responseCode, ex.getMessage());
     }
 
     @ExceptionHandler(DomainStateException.class)
@@ -113,11 +115,11 @@ public class GlobalExceptionHandler {
                 ex
         );
 
-        return ResponseFactory.error(responseCode);
+        return ResponseFactory.error(responseCode, ex.getMessage());
     }
 
     @ExceptionHandler(DomainAccessDeniedException.class)
-    public ResponseEntity<ErrorResponse> handleDomainAccess(DomainAccessDeniedException ex) {
+    public ResponseEntity<ErrorResponse> handleDomainAccess() {
         ResponseCode responseCode = ResponseCode.UNAUTHORIZED_ACCESS;
         return ResponseFactory.error(responseCode);
     }
@@ -172,19 +174,41 @@ public class GlobalExceptionHandler {
     // body 가 없는 요청 or JSON 깨짐
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleHttpMessageNotReadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
-        ResponseCode responseCode = ResponseCode.WRONG_REQUEST_BODY;
 
-        log.warn(
-                "[REQUEST-EX] code={}, path={}, method={}, message={}, exception={}",
-                responseCode.getCode(),
-                request.getRequestURI(),
-                request.getMethod(),
-                ex.getMessage(),
-                ex.getClass().getSimpleName(),
-                ex
-        );
+        Throwable cause = ex.getCause();
+        if (cause instanceof InvalidFormatException invalidFormatEx) {
 
-        return ResponseFactory.error(responseCode);
+            ResponseCode responseCode = ResponseCode.VALIDATION_FAILED;
+            log.warn(
+                    "[REQUEST-EX] code={}, path={}, method={}, value={}, rawMessage={}, exception={}",
+                    responseCode.getCode(),
+                    request.getRequestURI(),
+                    request.getMethod(),
+                    invalidFormatEx.getValue(),
+                    invalidFormatEx.getOriginalMessage(),
+                    ex.getClass().getSimpleName(),
+                    ex
+            );
+
+            return ResponseEntity
+                    .status(responseCode.getHttpStatus())
+                    .body(ErrorResponse.of(responseCode, invalidFormatEx));
+
+        } else {
+
+            ResponseCode responseCode = ResponseCode.WRONG_REQUEST_BODY;
+            log.warn(
+                    "[REQUEST-EX] code={}, path={}, method={}, message={}, exception={}",
+                    responseCode.getCode(),
+                    request.getRequestURI(),
+                    request.getMethod(),
+                    ex.getMessage(),
+                    ex.getClass().getSimpleName(),
+                    ex
+            );
+
+            return ResponseFactory.error(responseCode);
+        }
     }
 
     // 인증 실패 (401 Unauthorized)
@@ -239,6 +263,35 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseFactory.error(responseCode, ex.getMessage());
+    }
+
+    @ExceptionHandler(TransactionSystemException.class)
+    public ResponseEntity<ErrorResponse> handleTransactionSystemException(
+            TransactionSystemException ex,
+            HttpServletRequest request
+    ) {
+        Throwable cause = ex.getRootCause();
+
+        if (cause instanceof ConstraintViolationException cve) {
+            ResponseCode responseCode = ResponseCode.VALIDATION_FAILED;
+
+            log.warn(
+                    "[T-CONSTRAINT-EX] code={}, path={}, method={}, violations={}",
+                    responseCode.getCode(),
+                    request.getRequestURI(),
+                    request.getMethod(),
+                    cve.getConstraintViolations().stream()
+                            .map(v -> v.getPropertyPath() + "=" + v.getMessage())
+                            .toList()
+            );
+
+            return ResponseEntity
+                    .status(responseCode.getHttpStatus())
+                    .body(ErrorResponse.of(responseCode, cve.getConstraintViolations()));
+        } else {
+            ResponseCode responseCode = ResponseCode.INTERNAL_SERVER_ERROR;
+            return ResponseFactory.error(responseCode);
+        }
     }
 
     // 나머지 모든 예외 (예비용)

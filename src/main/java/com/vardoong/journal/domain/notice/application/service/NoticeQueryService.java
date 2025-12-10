@@ -1,5 +1,7 @@
 package com.vardoong.journal.domain.notice.application.service;
 
+import com.vardoong.journal.domain.common.exception.DomainNotFoundException;
+import com.vardoong.journal.domain.common.exception.DomainStateException;
 import com.vardoong.journal.domain.notice.domain.model.Notice;
 import com.vardoong.journal.domain.notice.domain.model.NoticeRepository;
 import lombok.RequiredArgsConstructor;
@@ -15,5 +17,27 @@ public class NoticeQueryService {
 
     private final NoticeRepository noticeRepository;
 
-    public List<Notice> getNotices() {return noticeRepository.findAll();}
+    public List<Notice> getNotices(boolean isAdmin) {
+        if (isAdmin) {
+            return noticeRepository.findAll();
+        } else {
+            return noticeRepository.findByIsDeleted(false);
+        }
+    }
+
+    @Transactional
+    public Notice getNotice(long noticeId, boolean isAdmin) {
+        Notice notice = noticeRepository.findById(noticeId)
+                .orElseThrow(() -> new DomainNotFoundException("공지사항"));
+
+        if (notice.isDeleted()) {
+            throw new DomainStateException("삭제된 공지사항입니다.");
+        }
+
+        if (!isAdmin) {
+            notice.increaseViewCount();
+        }
+
+        return notice;
+    }
 }

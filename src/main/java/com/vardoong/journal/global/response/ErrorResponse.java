@@ -5,6 +5,7 @@ import jakarta.validation.ConstraintViolation;
 import lombok.Builder;
 import lombok.Getter;
 import org.springframework.validation.BindingResult;
+import tools.jackson.databind.exc.InvalidFormatException;
 
 import java.util.List;
 
@@ -56,6 +57,15 @@ public class ErrorResponse {
                 .build();
     }
 
+    // JSON 매핑 오류
+    public static ErrorResponse of(ResponseCode responseCode, InvalidFormatException invalidFormatEx) {
+        return ErrorResponse.builder()
+                .code(responseCode.getCode())
+                .message(responseCode.getMessage())
+                .fieldErrors(FieldError.of(invalidFormatEx))
+                .build();
+    }
+
     @Schema(description = "필드 단위 검증 에러")
     @Getter
     @Builder
@@ -87,6 +97,25 @@ public class ErrorResponse {
                             .reason(violation.getMessage())
                             .build())
                     .toList();
+        }
+
+        public static List<FieldError> of(InvalidFormatException invalidFormatEx) {
+            // 어떤 필드에서 에러 났는지 추출
+            String fieldName = invalidFormatEx.getPath().isEmpty()
+                    ? null
+                    : invalidFormatEx.getPath().get(invalidFormatEx.getPath().size() - 1).getPropertyName();
+
+            // fieldErrors 구조에 맞게 변환 (네가 쓰는 타입에 맞춰서 수정)
+            return fieldName == null
+                    ? List.of()
+                    : List.of(
+                    FieldError
+                            .builder()
+                            .field(fieldName)
+                            .value(invalidFormatEx.getValue().toString())
+                            .reason("유효한 형식이 아닙니다.")
+                            .build()
+            );
         }
     }
 }

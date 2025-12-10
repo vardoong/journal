@@ -1,5 +1,6 @@
 package com.vardoong.journal.domain.notice.domain.model;
 
+import com.vardoong.journal.domain.notice.api.dto.request.NoticeUpdateRequest;
 import com.vardoong.journal.global.entity.BaseAuditEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -11,6 +12,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
+import java.util.function.Consumer;
 
 @Builder
 @AllArgsConstructor
@@ -24,7 +26,7 @@ public class Notice extends BaseAuditEntity {
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @Size(max = 100)
+    @Size(min = 3, max = 100)
     @NotNull
     @Column(name = "title", nullable = false, length = 100)
     private String title;
@@ -36,7 +38,7 @@ public class Notice extends BaseAuditEntity {
     @NotNull
     @ColumnDefault("0")
     @Column(name = "is_pinned", nullable = false)
-    private Boolean isPinned = false;
+    private boolean isPinned = false;
 
     @NotNull
     @Column(name = "exposure_start_at", nullable = false)
@@ -48,11 +50,49 @@ public class Notice extends BaseAuditEntity {
     @NotNull
     @ColumnDefault("0")
     @Column(name = "view_count", nullable = false)
-    private Integer viewCount;
+    private int viewCount = 0;
 
     @NotNull
     @ColumnDefault("0")
     @Column(name = "is_deleted", nullable = false)
-    private Boolean isDeleted = false;
+    private boolean isDeleted = false;
 
+
+    public void increaseViewCount() {
+        this.viewCount++;
+    }
+
+    public void changeTitle(String title) {
+        this.title = title;
+    }
+
+    public void update(NoticeUpdateRequest request) {
+        applyIfHasText(request.title(), this::changeTitle);
+
+        if (request.content() != null) {
+            this.content = request.content();
+        }
+
+        if (request.isPinned() != null) {
+            this.isPinned = request.isPinned();
+        }
+
+        if (request.exposureStartAt() != null) {
+            this.exposureStartAt = request.exposureStartAt();
+        }
+
+        if (request.exposureEndAt() != null) {
+            this.exposureEndAt = request.exposureEndAt();
+        }
+    }
+
+    public void delete() {
+        this.isDeleted = true;
+    }
+
+    private void applyIfHasText(String value, Consumer<String> setter) {
+        if (value != null && !value.isBlank()) {
+            setter.accept(value);
+        }
+    }
 }
