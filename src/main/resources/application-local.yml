@@ -24,6 +24,10 @@ logging:
         org.hibernate.orm.jdbc.bind: trace  # 파라미터 바인딩 로깅
         org.hibernate.orm.jdbc.extract: trace  # 결과 추출 로깅
 
+springdoc:
+    swagger-ui:
+        persist-authorization: true # 인증 유지
+
 custom:
     swagger:
         url: http://localhost:8502
