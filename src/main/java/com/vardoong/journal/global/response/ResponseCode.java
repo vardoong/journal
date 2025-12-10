@@ -13,8 +13,8 @@ public enum ResponseCode {
     // ==========================
     // COMMON (9000번대)
     // ==========================
-    @Schema(description = "요청 성공")
-    OK("9000", HttpStatus.OK, "요청 성공"),
+    @Schema(description = "성공")
+    OK("9000", HttpStatus.OK, "성공"),
 
     @Schema(description = "요청 Body가 비어있거나 잘못되었습니다.")
     WRONG_REQUEST_BODY("9001", HttpStatus.BAD_REQUEST, "요청 Body가 비어있거나 잘못되었습니다."),
