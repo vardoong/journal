@@ -37,28 +37,35 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String token = jwtProvider.resolveToken(request);
 
-        if (token != null && jwtProvider.validateToken(token)) {
-            Long memberId = jwtProvider.getMemberId(token);
-
-            // 권한 기반 인증 처리
-            List<String> roles = jwtProvider.getRoles(token);
-            List<GrantedAuthority> authorities = roles.stream()
-                    .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
-                    .collect(Collectors.toList());
-
-            Member member = memberRepository.findById(memberId)
-                    .orElseThrow(() -> new CommonException(ResponseCode.USER_NOT_FOUND));
-
-            // principal 을 LoginUser 로 생성
-            LoginUser loginUser = LoginUser.from(member, authorities);
-
-            Authentication auth = new UsernamePasswordAuthenticationToken(
-                    loginUser, // principal
-                    null, // credentials (JWT 쓰니까 null)
-                    loginUser.getAuthorities()
-            );
-            SecurityContextHolder.getContext().setAuthentication(auth);
+        if (token == null) {
+            filterChain.doFilter(request, response);
+            return;
         }
+
+        if (!jwtProvider.validateToken(token)) {
+            throw new CommonException(ResponseCode.INVALID_TOKEN);
+        }
+
+        Long memberId = jwtProvider.getMemberId(token);
+
+        // 권한 기반 인증 처리
+        List<String> roles = jwtProvider.getRoles(token);
+        List<GrantedAuthority> authorities = roles.stream()
+                .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
+                .collect(Collectors.toList());
+
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new CommonException(ResponseCode.USER_NOT_FOUND));
+
+        // principal 을 LoginUser 로 생성
+        LoginUser loginUser = LoginUser.from(member, authorities);
+
+        Authentication auth = new UsernamePasswordAuthenticationToken(
+                loginUser, // principal
+                null, // credentials (JWT 쓰니까 null)
+                loginUser.getAuthorities()
+        );
+        SecurityContextHolder.getContext().setAuthentication(auth);
         filterChain.doFilter(request, response);
     }
 }
