@@ -1,6 +1,7 @@
-package com.vardoong.journal.domain.notice.domain.model;
+package com.vardoong.journal.domain.notice.infra;
 
-import com.vardoong.journal.domain.notice.infra.JpaNoticeRepository;
+import com.vardoong.journal.domain.notice.domain.model.Notice;
+import com.vardoong.journal.domain.notice.domain.repository.NoticeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

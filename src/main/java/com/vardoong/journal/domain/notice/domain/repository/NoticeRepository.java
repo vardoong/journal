@@ -1,4 +1,6 @@
-package com.vardoong.journal.domain.notice.domain.model;
+package com.vardoong.journal.domain.notice.domain.repository;
+
+import com.vardoong.journal.domain.notice.domain.model.Notice;
 
 import java.util.List;
 import java.util.Optional;
