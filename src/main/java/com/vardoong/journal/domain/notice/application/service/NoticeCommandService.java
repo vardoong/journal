@@ -32,7 +32,13 @@ public class NoticeCommandService {
         Notice notice = noticeRepository.findById(noticeId)
                 .orElseThrow(() -> new DomainNotFoundException("공지사항"));
 
-        notice.update(request);
+        notice.update(
+                request.title(),
+                request.content(),
+                request.isPinned(),
+                request.exposureStartAt(),
+                request.exposureEndAt()
+        );
     }
 
     public void deleteNotice(Long noticeId) {
@@ -40,5 +46,12 @@ public class NoticeCommandService {
                 .orElseThrow(() -> new DomainNotFoundException("공지사항"));
 
         notice.delete();
+    }
+
+    public void restoreNotice(Long noticeId) {
+        Notice notice = noticeRepository.findById(noticeId)
+                .orElseThrow(() -> new DomainNotFoundException("공지사항"));
+
+        notice.restore();
     }
 }

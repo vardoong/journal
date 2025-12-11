@@ -2,9 +2,9 @@ package com.vardoong.journal.domain.notice.api.controller.admin;
 
 import com.vardoong.journal.domain.notice.api.dto.request.NoticeCreateRequest;
 import com.vardoong.journal.domain.notice.api.dto.request.NoticeUpdateRequest;
-import com.vardoong.journal.domain.notice.api.dto.response.NoticeListItemResponse;
+import com.vardoong.journal.domain.notice.api.dto.response.NoticeListItemAdminResponse;
 import com.vardoong.journal.domain.notice.api.dto.response.NoticeResponse;
-import com.vardoong.journal.domain.notice.api.dto.response.NoticesResponse;
+import com.vardoong.journal.domain.notice.api.dto.response.NoticesAdminResponse;
 import com.vardoong.journal.domain.notice.application.service.NoticeCommandService;
 import com.vardoong.journal.domain.notice.application.service.NoticeQueryService;
 import com.vardoong.journal.domain.notice.domain.model.Notice;
@@ -40,14 +40,14 @@ public class NoticeAdminController {
     @Operation(summary = "전체 공지사항 목록 조회")
     @CommonErrorResponses
     @ApiResponse(responseCode = "200", description = "성공",
-            content = @Content(schema = @Schema(implementation = NoticesResponse.class)))
-    public ResponseEntity<ResultResponse<NoticesResponse>> getNotices() {
+            content = @Content(schema = @Schema(implementation = NoticesAdminResponse.class)))
+    public ResponseEntity<ResultResponse<NoticesAdminResponse>> getNotices() {
 
         List<Notice> notices = noticeQueryService.getNotices(true);
-        List<NoticeListItemResponse> items = noticeMapper.toListItemResponse(notices);
+        List<NoticeListItemAdminResponse> items = noticeMapper.toListItemAdminResponse(notices);
 
         return ResponseFactory.ok(
-                NoticesResponse.builder()
+                NoticesAdminResponse.builder()
                         .items(items)
                         .build()
         );
@@ -103,6 +103,19 @@ public class NoticeAdminController {
             @PathVariable long noticeId
     ) {
         noticeCommandService.deleteNotice(noticeId);
+
+        return ResponseFactory.ok();
+    }
+
+    @PostMapping("/{noticeId}/restore")
+    @Operation(summary = "공지사항 복구")
+    @CommonErrorResponses
+    @ApiResponse(responseCode = "200", description = "성공",
+            content = @Content(schema = @Schema(implementation = ResultResponse.class)))
+    public ResponseEntity<ResultResponse<Void>> restoreNotice(
+            @PathVariable long noticeId
+    ) {
+        noticeCommandService.restoreNotice(noticeId);
 
         return ResponseFactory.ok();
     }

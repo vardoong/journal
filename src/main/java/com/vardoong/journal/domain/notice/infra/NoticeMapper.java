@@ -1,5 +1,6 @@
 package com.vardoong.journal.domain.notice.infra;
 
+import com.vardoong.journal.domain.notice.api.dto.response.NoticeListItemAdminResponse;
 import com.vardoong.journal.domain.notice.api.dto.response.NoticeListItemResponse;
 import com.vardoong.journal.domain.notice.api.dto.response.NoticeResponse;
 import com.vardoong.journal.domain.notice.domain.model.Notice;
@@ -11,6 +12,8 @@ import java.util.List;
 public interface NoticeMapper {
 
     List<NoticeListItemResponse> toListItemResponse(List<Notice> notices);
+
+    List<NoticeListItemAdminResponse> toListItemAdminResponse(List<Notice> notices);
 
     NoticeResponse toNoticeResponse(Notice notice);
 }

@@ -1,6 +1,6 @@
 package com.vardoong.journal.domain.notice.domain.model;
 
-import com.vardoong.journal.domain.notice.api.dto.request.NoticeUpdateRequest;
+import com.vardoong.journal.domain.common.exception.DomainStateException;
 import com.vardoong.journal.global.entity.BaseAuditEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -12,7 +12,6 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
-import java.util.function.Consumer;
 
 @Builder
 @AllArgsConstructor
@@ -66,33 +65,45 @@ public class Notice extends BaseAuditEntity {
         this.title = title;
     }
 
-    public void update(NoticeUpdateRequest request) {
-        applyIfHasText(request.title(), this::changeTitle);
-
-        if (request.content() != null) {
-            this.content = request.content();
+    public void update(
+            String title,
+            String content,
+            Boolean isPinned,
+            Instant exposureStartAt,
+            Instant exposureEndAt
+    ) {
+        if (title != null && !title.isBlank()) {
+            this.title = title;
         }
 
-        if (request.isPinned() != null) {
-            this.isPinned = request.isPinned();
+        if (content != null) {
+            this.content = content;
         }
 
-        if (request.exposureStartAt() != null) {
-            this.exposureStartAt = request.exposureStartAt();
+        if (isPinned != null) {
+            this.isPinned = isPinned;
         }
 
-        if (request.exposureEndAt() != null) {
-            this.exposureEndAt = request.exposureEndAt();
+        if (exposureStartAt != null) {
+            this.exposureStartAt = exposureStartAt;
+        }
+
+        if (exposureEndAt != null) {
+            this.exposureEndAt = exposureEndAt;
         }
     }
 
     public void delete() {
+        if (this.isDeleted) {
+            throw new DomainStateException("이미 삭제된 공지입니다.");
+        }
         this.isDeleted = true;
     }
 
-    private void applyIfHasText(String value, Consumer<String> setter) {
-        if (value != null && !value.isBlank()) {
-            setter.accept(value);
+    public void restore() {
+        if (!this.isDeleted) {
+            throw new DomainStateException("삭제되지 않은 공지는 복구할 수 없습니다.");
         }
+        this.isDeleted = false;
     }
 }
