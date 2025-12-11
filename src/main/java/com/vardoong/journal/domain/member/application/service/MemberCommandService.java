@@ -17,6 +17,11 @@ public class MemberCommandService {
     public void updateMember(Long memberId, MemberUpdateRequest request) {
         Member member = memberRepository.findOrThrow(memberId);
 
-        member.update(request);
+        member.update(
+                request.name(),
+                request.roadNameAddr(),
+                request.dtlAddr(),
+                request.postcode()
+        );
     }
 }

@@ -1,6 +1,5 @@
 package com.vardoong.journal.domain.member.domain.model;
 
-import com.vardoong.journal.domain.member.api.dto.request.MemberUpdateRequest;
 import com.vardoong.journal.domain.member.domain.vo.Address;
 import com.vardoong.journal.domain.member.domain.vo.Email;
 import com.vardoong.journal.domain.member.domain.vo.MobileNo;
@@ -61,24 +60,25 @@ public class Member extends BaseAuditEntity {
         this.name = newName;
     }
 
-    public void update(MemberUpdateRequest request) {
-        applyIfHasText(request.name(), this::changeName);
-
-        String road = request.roadNameAddr();
-        String dtl = request.dtlAddr();
-        String post = request.postcode();
+    public void update(
+            String name,
+            String roadNameAddr,
+            String dtlAddr,
+            String postcode
+    ) {
+        applyIfHasText(name, this::changeName);
 
         boolean allBlank =
-                (road == null || road.isBlank()) &&
-                        (dtl == null || dtl.isBlank()) &&
-                        (post == null || post.isBlank());
+                (roadNameAddr == null || roadNameAddr.isBlank()) &&
+                        (dtlAddr == null || dtlAddr.isBlank()) &&
+                        (postcode == null || postcode.isBlank());
 
         // 전부 비어 있으면 주소 변경 안 함
         if (allBlank) {
             return;
         }
 
-        this.address = new Address(road, dtl, post);
+        this.address = new Address(roadNameAddr, dtlAddr, postcode);
     }
 
     public void addRole(Role role) {
