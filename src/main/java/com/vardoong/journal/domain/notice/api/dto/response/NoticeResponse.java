@@ -11,7 +11,7 @@ public record NoticeResponse(
         String title,
 
         @Schema(description = "고정 여부")
-        boolean isPinned,
+        boolean pinned,
 
         @Schema(description = "조회수")
         Integer viewCount

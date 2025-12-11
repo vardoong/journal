@@ -26,7 +26,7 @@ public class NoticeCommandService {
         Notice notice = Notice.builder()
                 .title(request.title())
                 .content(request.content())
-                .isPinned(request.isPinned())
+                .pinned(request.pinned())
                 .exposureStartAt(request.exposureStartAt())
                 .exposureEndAt(request.exposureEndAt())
                 .build();
@@ -41,7 +41,7 @@ public class NoticeCommandService {
         notice.update(
                 request.title(),
                 request.content(),
-                request.isPinned(),
+                request.pinned(),
                 request.exposureStartAt(),
                 request.exposureEndAt()
         );

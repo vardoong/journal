@@ -37,9 +37,10 @@ public class Notice extends BaseAuditEntity {
     private String content;
 
     @NotNull
+    @Builder.Default
     @ColumnDefault("0")
-    @Column(name = "is_pinned", nullable = false)
-    private boolean isPinned = false;
+    @Column(name = "pinned", nullable = false)
+    private boolean pinned = false;
 
     @NotNull
     @Column(name = "exposure_start_at", nullable = false)
@@ -49,17 +50,19 @@ public class Notice extends BaseAuditEntity {
     private Instant exposureEndAt;
 
     @NotNull
+    @Builder.Default
     @ColumnDefault("0")
     @Column(name = "view_count", nullable = false)
     private int viewCount = 0;
 
     @NotNull
+    @Builder.Default
     @ColumnDefault("0")
-    @Column(name = "is_deleted", nullable = false)
-    private boolean isDeleted = false;
+    @Column(name = "deleted", nullable = false)
+    private boolean deleted = false;
 
     @Builder.Default
-    @OneToMany(fetch = FetchType.EAGER, mappedBy = "notice", cascade = CascadeType.ALL)
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "notice", cascade = CascadeType.ALL)
     private Set<NoticeComment> comments = new HashSet<>();
 
     public void increaseViewCount() {
@@ -73,7 +76,7 @@ public class Notice extends BaseAuditEntity {
     public void update(
             String title,
             String content,
-            Boolean isPinned,
+            Boolean pinned,
             Instant exposureStartAt,
             Instant exposureEndAt
     ) {
@@ -85,8 +88,8 @@ public class Notice extends BaseAuditEntity {
             this.content = content;
         }
 
-        if (isPinned != null) {
-            this.isPinned = isPinned;
+        if (pinned != null) {
+            this.pinned = pinned;
         }
 
         if (exposureStartAt != null) {
@@ -99,17 +102,17 @@ public class Notice extends BaseAuditEntity {
     }
 
     public void delete() {
-        if (this.isDeleted) {
+        if (this.deleted) {
             throw new DomainStateException("이미 삭제된 공지입니다.");
         }
-        this.isDeleted = true;
+        this.deleted = true;
     }
 
     public void restore() {
-        if (!this.isDeleted) {
+        if (!this.deleted) {
             throw new DomainStateException("삭제되지 않은 공지는 복구할 수 없습니다.");
         }
-        this.isDeleted = false;
+        this.deleted = false;
     }
 
     public void addNoticeComment(NoticeComment comment) {

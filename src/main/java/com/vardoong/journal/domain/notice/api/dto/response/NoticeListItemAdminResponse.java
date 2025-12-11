@@ -13,7 +13,7 @@ public record NoticeListItemAdminResponse(
         String title,
 
         @Schema(description = "고정 여부")
-        boolean isPinned,
+        boolean pinned,
 
         @Schema(description = "노출 시작일")
         Instant exposureStartAt,
@@ -25,6 +25,6 @@ public record NoticeListItemAdminResponse(
         Integer viewCount,
 
         @Schema(description = "삭제 여부")
-        boolean isDeleted
+        boolean deleted
 ) {
 }

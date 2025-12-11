@@ -5,7 +5,7 @@ import java.time.Instant;
 public record NoticeCreateRequest(
         String title,
         String content,
-        boolean isPinned,
+        boolean pinned,
         Instant exposureStartAt,
         Instant exposureEndAt
 ) {

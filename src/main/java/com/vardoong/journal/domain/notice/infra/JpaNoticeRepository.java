@@ -9,9 +9,9 @@ import java.util.List;
 
 @Repository
 public interface JpaNoticeRepository extends JpaRepository<Notice, Long> {
-    List<Notice> findByExposureStartAtLessThanEqualAndExposureEndAtGreaterThanEqualAndIsDeleted(
+    List<Notice> findByExposureStartAtLessThanEqualAndExposureEndAtGreaterThanEqualAndDeleted(
             Instant exposureStart,
             Instant exposureEnd,
-            boolean isDeleted
+            boolean deleted
     );
 }
