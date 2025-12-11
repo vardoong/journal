@@ -22,12 +22,7 @@ public class NoticeRepositoryImpl implements NoticeRepository {
     @Override
     public List<Notice> findVisible() {
         Instant now = Instant.now();
-        return jpa
-                .findByExposureStartAtLessThanEqualAndExposureEndAtGreaterThanEqualAndDeleted(
-                        now,
-                        now,
-                        false
-                );
+        return jpa.findVisible(now);
     }
 
     @Override

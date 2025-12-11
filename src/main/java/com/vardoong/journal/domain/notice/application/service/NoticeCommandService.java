@@ -10,6 +10,8 @@ import com.vardoong.journal.domain.notice.domain.model.Notice;
 import com.vardoong.journal.domain.notice.domain.model.NoticeComment;
 import com.vardoong.journal.domain.notice.domain.model.NoticeCommentRepository;
 import com.vardoong.journal.domain.notice.domain.model.NoticeRepository;
+import com.vardoong.journal.domain.notice.domain.vo.ExposurePeriod;
+import com.vardoong.journal.domain.notice.domain.vo.NoticeTitle;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,11 +26,10 @@ public class NoticeCommandService {
 
     public void createNotice(NoticeCreateRequest request) {
         Notice notice = Notice.builder()
-                .title(request.title())
+                .title(new NoticeTitle(request.title()))
                 .content(request.content())
                 .pinned(request.pinned())
-                .exposureStartAt(request.exposureStartAt())
-                .exposureEndAt(request.exposureEndAt())
+                .exposurePeriod(new ExposurePeriod(request.exposureStartAt(), request.exposureEndAt()))
                 .build();
 
         noticeRepository.save(notice);

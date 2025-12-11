@@ -1,10 +1,11 @@
 package com.vardoong.journal.domain.notice.domain.model;
 
 import com.vardoong.journal.domain.common.exception.DomainStateException;
+import com.vardoong.journal.domain.notice.domain.vo.ExposurePeriod;
+import com.vardoong.journal.domain.notice.domain.vo.NoticeTitle;
 import com.vardoong.journal.global.entity.BaseAuditEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -27,10 +28,8 @@ public class Notice extends BaseAuditEntity {
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @Size(min = 3, max = 100)
-    @NotNull
-    @Column(name = "title", nullable = false, length = 100)
-    private String title;
+    @Embedded
+    private NoticeTitle title;
 
     @NotNull
     @Column(name = "content", nullable = false, columnDefinition = "text")
@@ -42,12 +41,8 @@ public class Notice extends BaseAuditEntity {
     @Column(name = "pinned", nullable = false)
     private boolean pinned = false;
 
-    @NotNull
-    @Column(name = "exposure_start_at", nullable = false)
-    private Instant exposureStartAt;
-
-    @Column(name = "exposure_end_at")
-    private Instant exposureEndAt;
+    @Embedded
+    private ExposurePeriod exposurePeriod;
 
     @NotNull
     @Builder.Default
@@ -65,12 +60,26 @@ public class Notice extends BaseAuditEntity {
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "notice", cascade = CascadeType.ALL)
     private Set<NoticeComment> comments = new HashSet<>();
 
+    @Builder
+    public Notice(
+            NoticeTitle title,
+            String content,
+            Boolean pinned,
+            ExposurePeriod exposurePeriod
+    ) {
+        this.title = title;
+        this.content = content;
+        this.pinned = Boolean.TRUE.equals(pinned);
+        this.exposurePeriod = exposurePeriod;
+        this.deleted = false;
+    }
+
     public void increaseViewCount() {
         this.viewCount++;
     }
 
     public void changeTitle(String title) {
-        this.title = title;
+        this.title = new NoticeTitle(title); // 검증은 VO 생성자에서
     }
 
     public void update(
@@ -80,8 +89,8 @@ public class Notice extends BaseAuditEntity {
             Instant exposureStartAt,
             Instant exposureEndAt
     ) {
-        if (title != null && !title.isBlank()) {
-            this.title = title;
+        if (title != null) {
+            changeTitle(title);
         }
 
         if (content != null) {
@@ -92,12 +101,12 @@ public class Notice extends BaseAuditEntity {
             this.pinned = pinned;
         }
 
-        if (exposureStartAt != null) {
-            this.exposureStartAt = exposureStartAt;
-        }
-
-        if (exposureEndAt != null) {
-            this.exposureEndAt = exposureEndAt;
+        if (exposureStartAt != null || exposureEndAt != null) {
+            if (this.exposurePeriod == null) {
+                this.exposurePeriod = new ExposurePeriod(exposureStartAt, exposureEndAt);
+            } else {
+                this.exposurePeriod = this.exposurePeriod.change(exposureStartAt, exposureEndAt);
+            }
         }
     }
 

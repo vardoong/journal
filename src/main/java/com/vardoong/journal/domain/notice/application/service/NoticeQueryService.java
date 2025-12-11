@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -35,6 +36,10 @@ public class NoticeQueryService {
 
         if (notice.isDeleted()) {
             throw new DomainStateException("삭제된 공지사항입니다.");
+        }
+
+        if (!notice.getExposurePeriod().isActiveAt(Instant.now())) {
+            throw new DomainStateException("비공개 처리된 공지사항입니다.");
         }
 
         if (!isAdmin) {
