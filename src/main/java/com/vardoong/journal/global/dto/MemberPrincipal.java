@@ -9,7 +9,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
 
 @NullMarked
-public class LoginUser implements UserDetails {
+public class MemberPrincipal implements UserDetails {
 
     @Getter
     private final Long memberId;
@@ -17,7 +17,7 @@ public class LoginUser implements UserDetails {
     private final String password;
     private final Collection<? extends GrantedAuthority> authorities;
 
-    public LoginUser(
+    public MemberPrincipal(
             Long memberId,
             String email,
             String password,
@@ -29,8 +29,8 @@ public class LoginUser implements UserDetails {
         this.authorities = authorities;
     }
 
-    public static LoginUser from(Member member, Collection<? extends GrantedAuthority> authorities) {
-        return new LoginUser(
+    public static MemberPrincipal from(Member member, Collection<? extends GrantedAuthority> authorities) {
+        return new MemberPrincipal(
                 member.getId(),
                 member.getEmail().value(),
                 member.getPassword(),

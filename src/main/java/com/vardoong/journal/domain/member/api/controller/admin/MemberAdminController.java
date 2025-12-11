@@ -9,7 +9,7 @@ import com.vardoong.journal.domain.member.application.service.MemberQueryService
 import com.vardoong.journal.domain.member.domain.model.Member;
 import com.vardoong.journal.domain.member.infra.MemberMapper;
 import com.vardoong.journal.global.annotation.CommonErrorResponses;
-import com.vardoong.journal.global.dto.LoginUser;
+import com.vardoong.journal.global.dto.MemberPrincipal;
 import com.vardoong.journal.global.response.ResponseFactory;
 import com.vardoong.journal.global.response.ResultResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -84,9 +84,9 @@ public class MemberAdminController {
     @ApiResponse(responseCode = "200", description = "성공",
             content = @Content(schema = @Schema(implementation = MemberDetailResponse.class)))
     public ResponseEntity<ResultResponse<MemberDetailResponse>> getMe(
-            @AuthenticationPrincipal LoginUser loginUser
+            @AuthenticationPrincipal MemberPrincipal memberPrincipal
     ) {
-        Member member = memberQueryService.getMember(loginUser.getMemberId());
+        Member member = memberQueryService.getMember(memberPrincipal.getMemberId());
         return ResponseFactory.ok(
                 memberMapper.toDetailResponse(member)
         );

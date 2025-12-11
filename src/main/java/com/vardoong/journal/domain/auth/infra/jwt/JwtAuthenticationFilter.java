@@ -2,7 +2,7 @@ package com.vardoong.journal.domain.auth.infra.jwt;
 
 import com.vardoong.journal.domain.member.domain.model.Member;
 import com.vardoong.journal.domain.member.domain.model.MemberRepository;
-import com.vardoong.journal.global.dto.LoginUser;
+import com.vardoong.journal.global.dto.MemberPrincipal;
 import com.vardoong.journal.global.exception.CommonException;
 import com.vardoong.journal.global.response.ResponseCode;
 import jakarta.servlet.FilterChain;
@@ -58,12 +58,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 .orElseThrow(() -> new CommonException(ResponseCode.USER_NOT_FOUND));
 
         // principal 을 LoginUser 로 생성
-        LoginUser loginUser = LoginUser.from(member, authorities);
+        MemberPrincipal memberPrincipal = MemberPrincipal.from(member, authorities);
 
         Authentication auth = new UsernamePasswordAuthenticationToken(
-                loginUser, // principal
+                memberPrincipal, // principal
                 null, // credentials (JWT 쓰니까 null)
-                loginUser.getAuthorities()
+                memberPrincipal.getAuthorities()
         );
         SecurityContextHolder.getContext().setAuthentication(auth);
         filterChain.doFilter(request, response);

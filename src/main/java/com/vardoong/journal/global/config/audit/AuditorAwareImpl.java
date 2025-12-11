@@ -1,6 +1,6 @@
 package com.vardoong.journal.global.config.audit;
 
-import com.vardoong.journal.global.dto.LoginUser;
+import com.vardoong.journal.global.dto.MemberPrincipal;
 import org.jspecify.annotations.NullMarked;
 import org.springframework.data.domain.AuditorAware;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -27,8 +27,8 @@ public class AuditorAwareImpl implements AuditorAware<Long> {
 
         Object principal = authentication.getPrincipal();
 
-        if (principal instanceof LoginUser loginUser) {
-            return Optional.of(loginUser.getMemberId());
+        if (principal instanceof MemberPrincipal memberPrincipal) {
+            return Optional.of(memberPrincipal.getMemberId());
         }
 
         // 예상한 타입이 아니면 null 처리
