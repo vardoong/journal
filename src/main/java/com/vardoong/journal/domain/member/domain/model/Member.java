@@ -53,7 +53,7 @@ public class Member extends BaseAuditEntity {
     private Address address;
 
     @Builder.Default
-    @OneToMany(fetch = FetchType.EAGER, mappedBy = "member", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "member", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<MemberRole> roles = new HashSet<>();
 
     public void changeName(String newName) {
