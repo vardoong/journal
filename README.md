@@ -194,6 +194,30 @@ sequenceDiagram
 
 ---
 
+## 📘 DTO / Response 네이밍 규칙 (요약)
+
+- **단건 조회 응답**
+    - 형식: `XxxResponse`
+    - 예) `MemberResponse`, `NoticeResponse`, `NoticeCommentResponse`
+
+- **목록 응답 래퍼 (리스트를 감싸는 객체)**
+    - 형식: `XxxesResponse` 또는 `XxxListResponse`
+    - 내부 필드명은 `items` 사용 권장
+    - 예) `MembersResponse`, `NoticesResponse`, `NoticeCommentsResponse`
+
+- **목록 아이템 DTO (요약 정보)**
+    - 형식: `XxxSummaryResponse`
+    - 목록에 보여줄 최소 정보만 포함하는 요약용 DTO
+    - 예) `MemberSummaryResponse`, `NoticeSummaryResponse`, `NoticeCommentSummaryResponse`
+
+- **ID 필드 네이밍**
+    - 형식: `xxxId`
+    - 예) `memberId`, `noticeId`, `noticeCommentId`
+
+- 자세한 내용: [docs/Naming-rule.md](docs/Naming-rule.md)
+
+---
+
 # ⛔️ Error Handling / 예외 처리 규칙
 
 - 공통 응답 포맷: `ResponseCode` + `ErrorResponse`
