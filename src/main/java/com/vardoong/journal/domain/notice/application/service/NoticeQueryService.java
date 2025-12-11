@@ -45,6 +45,6 @@ public class NoticeQueryService {
     }
 
     public List<NoticeComment> getNoticeComment(Long noticeId) {
-        return noticeCommentRepository.findByNoticeIdAndIsDeleted(noticeId, false);
+        return noticeCommentRepository.findByNoticeIdAndDeleted(noticeId, false);
     }
 }

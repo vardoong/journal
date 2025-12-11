@@ -36,6 +36,7 @@ public class NoticeComment extends BaseAuditEntity {
     @JsonIgnore
     private NoticeComment parent;
 
+    @Builder.Default
     @OneToMany(mappedBy = "parent")
     private List<NoticeComment> children = new ArrayList<>();
 
@@ -44,9 +45,10 @@ public class NoticeComment extends BaseAuditEntity {
     private String content;
 
     @NotNull
+    @Builder.Default
     @ColumnDefault("0")
-    @Column(name = "is_deleted", nullable = false)
-    private boolean isDeleted = false;
+    @Column(name = "deleted", nullable = false)
+    private boolean deleted = false;
 
 
     public void update(
@@ -56,9 +58,9 @@ public class NoticeComment extends BaseAuditEntity {
     }
 
     public void delete() {
-        if (this.isDeleted) {
+        if (this.deleted) {
             throw new DomainStateException("이미 삭제된 댓글입니다.");
         }
-        this.isDeleted = true;
+        this.deleted = true;
     }
 }

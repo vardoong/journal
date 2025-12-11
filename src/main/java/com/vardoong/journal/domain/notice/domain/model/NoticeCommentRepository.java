@@ -7,5 +7,5 @@ public interface NoticeCommentRepository {
 
     Optional<NoticeComment> findById(long id);
 
-    List<NoticeComment> findByNoticeIdAndIsDeleted(long noticeId, boolean isDeleted);
+    List<NoticeComment> findByNoticeIdAndDeleted(long noticeId, boolean deleted);
 }
