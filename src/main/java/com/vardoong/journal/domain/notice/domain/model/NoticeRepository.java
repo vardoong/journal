@@ -7,7 +7,7 @@ public interface NoticeRepository {
 
     List<Notice> findAll();
 
-    List<Notice> findByIsDeleted(boolean isDeleted);
+    List<Notice> findVisible();
 
     Optional<Notice> findById(Long id);
 

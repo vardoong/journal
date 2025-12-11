@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 
 @Builder
 @AllArgsConstructor
@@ -56,6 +58,9 @@ public class Notice extends BaseAuditEntity {
     @Column(name = "is_deleted", nullable = false)
     private boolean isDeleted = false;
 
+    @Builder.Default
+    @OneToMany(fetch = FetchType.EAGER, mappedBy = "notice", cascade = CascadeType.ALL)
+    private Set<NoticeComment> comments = new HashSet<>();
 
     public void increaseViewCount() {
         this.viewCount++;
@@ -105,5 +110,9 @@ public class Notice extends BaseAuditEntity {
             throw new DomainStateException("삭제되지 않은 공지는 복구할 수 없습니다.");
         }
         this.isDeleted = false;
+    }
+
+    public void addNoticeComment(NoticeComment comment) {
+        this.comments.add(comment);
     }
 }

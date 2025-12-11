@@ -1,12 +1,15 @@
 package com.vardoong.journal.domain.notice.api.controller;
 
-import com.vardoong.journal.domain.notice.api.dto.response.NoticeListItemResponse;
-import com.vardoong.journal.domain.notice.api.dto.response.NoticeResponse;
-import com.vardoong.journal.domain.notice.api.dto.response.NoticesResponse;
+import com.vardoong.journal.domain.notice.api.dto.request.NoticeCommentCreateRequest;
+import com.vardoong.journal.domain.notice.api.dto.request.NoticeCommentUpdateRequest;
+import com.vardoong.journal.domain.notice.api.dto.response.*;
+import com.vardoong.journal.domain.notice.application.service.NoticeCommandService;
 import com.vardoong.journal.domain.notice.application.service.NoticeQueryService;
 import com.vardoong.journal.domain.notice.domain.model.Notice;
+import com.vardoong.journal.domain.notice.domain.model.NoticeComment;
 import com.vardoong.journal.domain.notice.infra.NoticeMapper;
 import com.vardoong.journal.global.annotation.CommonErrorResponses;
+import com.vardoong.journal.global.dto.MemberPrincipal;
 import com.vardoong.journal.global.response.ResponseFactory;
 import com.vardoong.journal.global.response.ResultResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -14,12 +17,11 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -30,6 +32,7 @@ import java.util.List;
 public class NoticeController {
 
     private final NoticeQueryService noticeQueryService;
+    private final NoticeCommandService noticeCommandService;
     private final NoticeMapper noticeMapper;
 
     @GetMapping
@@ -61,5 +64,68 @@ public class NoticeController {
         return ResponseFactory.ok(
                 noticeMapper.toNoticeResponse(notice)
         );
+    }
+
+    @GetMapping("/{noticeId}/comments")
+    @Operation(summary = "공지사항 댓글 조회")
+    @CommonErrorResponses
+    @ApiResponse(responseCode = "200", description = "성공",
+            content = @Content(schema = @Schema(implementation = NoticeCommentsResponse.class)))
+    public ResponseEntity<ResultResponse<NoticeCommentsResponse>> getNoticeComment(
+            @PathVariable long noticeId
+    ) {
+        List<NoticeComment> noticeComments = noticeQueryService.getNoticeComment(noticeId);
+        List<NoticeCommentItemResponse> items = noticeMapper.toCommentItemResponse(noticeComments);
+
+        return ResponseFactory.ok(
+                NoticeCommentsResponse.builder()
+                        .items(items)
+                        .build()
+        );
+    }
+
+    @PostMapping("/{noticeId}/comments")
+    @Operation(summary = "공지사항 댓글 등록")
+    @CommonErrorResponses
+    @ApiResponse(responseCode = "200", description = "성공",
+            content = @Content(schema = @Schema(implementation = ResultResponse.class)))
+    public ResponseEntity<ResultResponse<Void>> createNoticeComment(
+            @PathVariable long noticeId,
+            @Valid @RequestBody NoticeCommentCreateRequest request
+    ) {
+        noticeCommandService.createNoticeComment(noticeId, request);
+
+        return ResponseFactory.ok();
+    }
+
+    @PutMapping("/{noticeId}/comments/{noticeCommentId}")
+    @Operation(summary = "공지사항 댓글 수정")
+    @CommonErrorResponses
+    @ApiResponse(responseCode = "200", description = "성공",
+            content = @Content(schema = @Schema(implementation = ResultResponse.class)))
+    public ResponseEntity<ResultResponse<Void>> updateNoticeComment(
+            @PathVariable long noticeId,
+            @PathVariable long noticeCommentId,
+            @Valid @RequestBody NoticeCommentUpdateRequest request,
+            @AuthenticationPrincipal MemberPrincipal memberPrincipal
+    ) {
+        noticeCommandService.updateNoticeComment(noticeId, noticeCommentId, request, memberPrincipal.getMemberId());
+
+        return ResponseFactory.ok();
+    }
+
+    @DeleteMapping("/{noticeId}/comments/{noticeCommentId}")
+    @Operation(summary = "공지사항 댓글 삭제")
+    @CommonErrorResponses
+    @ApiResponse(responseCode = "200", description = "성공",
+            content = @Content(schema = @Schema(implementation = ResultResponse.class)))
+    public ResponseEntity<ResultResponse<Void>> deleteNoticeComment(
+            @PathVariable long noticeId,
+            @PathVariable long noticeCommentId,
+            @AuthenticationPrincipal MemberPrincipal memberPrincipal
+    ) {
+        noticeCommandService.deleteNoticeComment(noticeId, noticeCommentId, memberPrincipal.getMemberId());
+
+        return ResponseFactory.ok();
     }
 }

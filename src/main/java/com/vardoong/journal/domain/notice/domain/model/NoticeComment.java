@@ -1,6 +1,7 @@
 package com.vardoong.journal.domain.notice.domain.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.vardoong.journal.domain.common.exception.DomainStateException;
 import com.vardoong.journal.global.entity.BaseAuditEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -45,6 +46,19 @@ public class NoticeComment extends BaseAuditEntity {
     @NotNull
     @ColumnDefault("0")
     @Column(name = "is_deleted", nullable = false)
-    private Boolean isDeleted = false;
+    private boolean isDeleted = false;
 
+
+    public void update(
+            String content
+    ) {
+        this.content = content;
+    }
+
+    public void delete() {
+        if (this.isDeleted) {
+            throw new DomainStateException("이미 삭제된 댓글입니다.");
+        }
+        this.isDeleted = true;
+    }
 }

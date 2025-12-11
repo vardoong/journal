@@ -3,6 +3,8 @@ package com.vardoong.journal.domain.notice.application.service;
 import com.vardoong.journal.domain.common.exception.DomainNotFoundException;
 import com.vardoong.journal.domain.common.exception.DomainStateException;
 import com.vardoong.journal.domain.notice.domain.model.Notice;
+import com.vardoong.journal.domain.notice.domain.model.NoticeComment;
+import com.vardoong.journal.domain.notice.domain.model.NoticeCommentRepository;
 import com.vardoong.journal.domain.notice.domain.model.NoticeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,12 +18,13 @@ import java.util.List;
 public class NoticeQueryService {
 
     private final NoticeRepository noticeRepository;
+    private final NoticeCommentRepository noticeCommentRepository;
 
     public List<Notice> getNotices(boolean isAdmin) {
         if (isAdmin) {
             return noticeRepository.findAll();
         } else {
-            return noticeRepository.findByIsDeleted(false);
+            return noticeRepository.findVisible();
         }
     }
 
@@ -39,5 +42,9 @@ public class NoticeQueryService {
         }
 
         return notice;
+    }
+
+    public List<NoticeComment> getNoticeComment(Long noticeId) {
+        return noticeCommentRepository.findByNoticeIdAndIsDeleted(noticeId, false);
     }
 }
