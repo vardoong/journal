@@ -8,12 +8,12 @@
 
 ### ✔ 단일 리소스(엔티티)의 상세 조회 응답
 
-- 형식: `XxxResponse`
+- 형식: `XxxDetailResponse`
 - 도메인 객체의 “전체 상세 정보”를 표현함
 - 예:
-    - `NoticeResponse`
-    - `MemberResponse`
-    - `NoticeCommentResponse`
+    - `NoticeDetailResponse`
+    - `MemberDetailResponse`
+    - `NoticeCommentDetailResponse`
 
 ---
 
@@ -59,11 +59,11 @@ public class NoticesResponse {
 
 ## 2. 네이밍 구조 요약
 
-| 목적                | 네이밍                              | 예시                           |
-|-------------------|----------------------------------|------------------------------|
-| 단건 상세 조회          | XxxResponse                      | NoticeResponse               |
-| 목록 래퍼(다건 응답)      | XxxesResponse or XxxListResponse | NoticeCommentsResponse       |
-| 목록 내부 아이템(요약 DTO) | XxxSummaryResponse               | NoticeCommentSummaryResponse |
+| 목적                | 네이밍                              | 예시                    |
+|-------------------|----------------------------------|-----------------------|
+| 단건 상세 조회          | XxxDetailResponse                | NoticeDetailResponse  |
+| 목록 래퍼(다건 응답)      | XxxesResponse or XxxListResponse | NoticesResponse       |
+| 목록 내부 아이템(요약 DTO) | XxxSummaryResponse               | NoticeSummaryResponse |
 
 ---
 
@@ -72,7 +72,7 @@ public class NoticesResponse {
 ### ✔ Notice 단건 조회
 
 ```java
-public class NoticeResponse {
+public class NoticeDetailResponse {
 // ...
 }
 ```
@@ -150,9 +150,6 @@ public interface NoticeMapper {
 
 ## 7. Naming Rule TL;DR
 
-- 단건: XxxResponse
+- 단건(상세): XxxDetailResponse
 - 리스트 래퍼: XxxesResponse
 - 리스트 아이템: XxxSummaryResponse
-
-이 세 가지 형태로만 통일하면
-전체 API 문서, 네이밍, 코드 흐름이 매우 깔끔하게 정리됨.

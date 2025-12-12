@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
 @Schema(description = "[관리자] 공지사항 목록용 dto")
-public record NoticeListItemAdminResponse(
+public record NoticeSummaryAdminResponse(
         @Schema(description = "공지사항 키")
         Long id,
 

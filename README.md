@@ -196,9 +196,9 @@ sequenceDiagram
 
 ## 📘 DTO / Response 네이밍 규칙 (요약)
 
-- **단건 조회 응답**
-    - 형식: `XxxResponse`
-    - 예) `MemberResponse`, `NoticeResponse`, `NoticeCommentResponse`
+- **단건 상세 조회 응답**
+    - 형식: `XxxDetailResponse`
+    - 예) `MemberDetailResponse`, `NoticeDetailResponse`, `NoticeCommentDetailResponse`
 
 - **목록 응답 래퍼 (리스트를 감싸는 객체)**
     - 형식: `XxxesResponse` 또는 `XxxListResponse`

@@ -2,8 +2,8 @@ package com.vardoong.journal.domain.notice.api.controller.admin;
 
 import com.vardoong.journal.domain.notice.api.dto.request.NoticeCreateRequest;
 import com.vardoong.journal.domain.notice.api.dto.request.NoticeUpdateRequest;
-import com.vardoong.journal.domain.notice.api.dto.response.NoticeListItemAdminResponse;
-import com.vardoong.journal.domain.notice.api.dto.response.NoticeResponse;
+import com.vardoong.journal.domain.notice.api.dto.response.NoticeDetailResponse;
+import com.vardoong.journal.domain.notice.api.dto.response.NoticeSummaryAdminResponse;
 import com.vardoong.journal.domain.notice.api.dto.response.NoticesAdminResponse;
 import com.vardoong.journal.domain.notice.application.service.NoticeCommandService;
 import com.vardoong.journal.domain.notice.application.service.NoticeQueryService;
@@ -44,7 +44,7 @@ public class NoticeAdminController {
     public ResponseEntity<ResultResponse<NoticesAdminResponse>> getNotices() {
 
         List<Notice> notices = noticeQueryService.getNotices(true);
-        List<NoticeListItemAdminResponse> items = noticeMapper.toListItemAdminResponse(notices);
+        List<NoticeSummaryAdminResponse> items = noticeMapper.toListItemAdminResponse(notices);
 
         return ResponseFactory.ok(
                 NoticesAdminResponse.builder()
@@ -54,11 +54,11 @@ public class NoticeAdminController {
     }
 
     @GetMapping("/{noticeId}")
-    @Operation(summary = "공지사항 조회")
+    @Operation(summary = "공지사항 상세 조회")
     @CommonErrorResponses
     @ApiResponse(responseCode = "200", description = "성공",
-            content = @Content(schema = @Schema(implementation = NoticeResponse.class)))
-    public ResponseEntity<ResultResponse<NoticeResponse>> getNotice(@PathVariable long noticeId) {
+            content = @Content(schema = @Schema(implementation = NoticeDetailResponse.class)))
+    public ResponseEntity<ResultResponse<NoticeDetailResponse>> getNotice(@PathVariable long noticeId) {
 
         Notice notice = noticeQueryService.getNotice(noticeId, true);
 

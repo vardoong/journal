@@ -2,8 +2,8 @@ package com.vardoong.journal.domain.notice.api.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-@Schema(description = "공지사항 조회 response")
-public record NoticeResponse(
+@Schema(description = "공지사항 상세 조회 response")
+public record NoticeDetailResponse(
         @Schema(description = "공지사항 키")
         Long id,
 

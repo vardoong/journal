@@ -46,7 +46,7 @@ public class MemberController {
 
 
     @GetMapping("/me")
-    @Operation(summary = "내 정보 조회", description = "내 정보 조회")
+    @Operation(summary = "내 정보 상세 조회", description = "내 정보 조회")
     @CommonErrorResponses
     @ApiResponse(responseCode = "200", description = "성공",
             content = @Content(schema = @Schema(implementation = MemberDetailResponse.class)))

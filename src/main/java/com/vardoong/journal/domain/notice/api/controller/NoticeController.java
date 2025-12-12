@@ -43,7 +43,7 @@ public class NoticeController {
     public ResponseEntity<ResultResponse<NoticesResponse>> getNotices() {
 
         List<Notice> notices = noticeQueryService.getNotices(false);
-        List<NoticeListItemResponse> items = noticeMapper.toListItemResponse(notices);
+        List<NoticeSummaryResponse> items = noticeMapper.toListItemResponse(notices);
 
         return ResponseFactory.ok(
                 NoticesResponse.builder()
@@ -53,11 +53,11 @@ public class NoticeController {
     }
 
     @GetMapping("/{noticeId}")
-    @Operation(summary = "공지사항 조회")
+    @Operation(summary = "공지사항 상세 조회")
     @CommonErrorResponses
     @ApiResponse(responseCode = "200", description = "성공",
-            content = @Content(schema = @Schema(implementation = NoticeResponse.class)))
-    public ResponseEntity<ResultResponse<NoticeResponse>> getNotice(@PathVariable long noticeId) {
+            content = @Content(schema = @Schema(implementation = NoticeDetailResponse.class)))
+    public ResponseEntity<ResultResponse<NoticeDetailResponse>> getNotice(@PathVariable long noticeId) {
 
         Notice notice = noticeQueryService.getNotice(noticeId, false);
 
@@ -75,7 +75,7 @@ public class NoticeController {
             @PathVariable long noticeId
     ) {
         List<NoticeComment> noticeComments = noticeQueryService.getNoticeComment(noticeId);
-        List<NoticeCommentItemResponse> items = noticeMapper.toCommentItemResponse(noticeComments);
+        List<NoticeCommentSummaryResponse> items = noticeMapper.toCommentItemResponse(noticeComments);
 
         return ResponseFactory.ok(
                 NoticeCommentsResponse.builder()

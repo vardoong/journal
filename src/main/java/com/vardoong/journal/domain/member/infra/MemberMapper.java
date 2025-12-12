@@ -1,7 +1,7 @@
 package com.vardoong.journal.domain.member.infra;
 
 import com.vardoong.journal.domain.member.api.dto.response.MemberDetailResponse;
-import com.vardoong.journal.domain.member.api.dto.response.MemberListItemResponse;
+import com.vardoong.journal.domain.member.api.dto.response.MemberSummaryResponse;
 import com.vardoong.journal.domain.member.domain.model.Member;
 import com.vardoong.journal.domain.member.domain.vo.Email;
 import com.vardoong.journal.domain.member.domain.vo.MobileNo;
@@ -18,7 +18,7 @@ public interface MemberMapper {
     @Mapping(target = "postcode", source = "address.postcode")
     MemberDetailResponse toDetailResponse(Member member);
 
-    List<MemberListItemResponse> toListItemResponses(List<Member> members);
+    List<MemberSummaryResponse> toListItemResponses(List<Member> members);
 
     // --- VO → String 매핑 헬퍼 메서드들 ---
 

@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
 @Schema(description = "회원 목록용 dto")
-public record MemberListItemResponse(
+public record MemberSummaryResponse(
         @Schema(description = "회원 키")
         Long id,
         @Schema(description = "이메일")

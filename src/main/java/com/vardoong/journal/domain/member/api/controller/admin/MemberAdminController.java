@@ -2,7 +2,7 @@ package com.vardoong.journal.domain.member.api.controller.admin;
 
 import com.vardoong.journal.domain.member.api.dto.request.MemberUpdateRequest;
 import com.vardoong.journal.domain.member.api.dto.response.MemberDetailResponse;
-import com.vardoong.journal.domain.member.api.dto.response.MemberListItemResponse;
+import com.vardoong.journal.domain.member.api.dto.response.MemberSummaryResponse;
 import com.vardoong.journal.domain.member.api.dto.response.MembersResponse;
 import com.vardoong.journal.domain.member.application.service.MemberCommandService;
 import com.vardoong.journal.domain.member.application.service.MemberQueryService;
@@ -44,7 +44,7 @@ public class MemberAdminController {
             content = @Content(schema = @Schema(implementation = MembersResponse.class)))
     public ResponseEntity<ResultResponse<MembersResponse>> getMembers() {
         List<Member> members = memberQueryService.getMembers();
-        List<MemberListItemResponse> items = memberMapper.toListItemResponses(members);
+        List<MemberSummaryResponse> items = memberMapper.toListItemResponses(members);
 
         return ResponseFactory.ok(
                 MembersResponse.builder()
@@ -53,7 +53,7 @@ public class MemberAdminController {
     }
 
     @GetMapping("/{memberId}")
-    @Operation(summary = "회원 정보 조회", description = "회원 정보 조회")
+    @Operation(summary = "회원 정보 상세 조회", description = "회원 정보 조회")
     @CommonErrorResponses
     @ApiResponse(responseCode = "200", description = "성공",
             content = @Content(schema = @Schema(implementation = MemberDetailResponse.class)))

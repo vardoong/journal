@@ -15,6 +15,6 @@ import java.util.List;
 @Schema(description = "공지사항 댓글 조회 response")
 public class NoticeCommentsResponse {
 
-    @Schema(description = "공지사항 댓글", name = "NoticeCommentItemResponse", implementation = NoticeCommentItemResponse.class)
-    List<NoticeCommentItemResponse> items;
+    @Schema(description = "공지사항 댓글", name = "NoticeCommentItemResponse", implementation = NoticeCommentSummaryResponse.class)
+    List<NoticeCommentSummaryResponse> items;
 }
