@@ -1,7 +1,9 @@
 package com.vardoong.journal.domain.notice.api.controller;
 
+import com.vardoong.journal.domain.common.api.dto.reqeust.PageRequestDto;
 import com.vardoong.journal.domain.notice.api.dto.request.NoticeCommentCreateRequest;
 import com.vardoong.journal.domain.notice.api.dto.request.NoticeCommentUpdateRequest;
+import com.vardoong.journal.domain.notice.api.dto.request.NoticesRequest;
 import com.vardoong.journal.domain.notice.api.dto.response.*;
 import com.vardoong.journal.domain.notice.application.service.NoticeCommandService;
 import com.vardoong.journal.domain.notice.application.service.NoticeQueryService;
@@ -10,6 +12,7 @@ import com.vardoong.journal.domain.notice.domain.model.NoticeComment;
 import com.vardoong.journal.domain.notice.infra.NoticeMapper;
 import com.vardoong.journal.global.annotation.CommonErrorResponses;
 import com.vardoong.journal.global.dto.MemberPrincipal;
+import com.vardoong.journal.global.response.PageMeta;
 import com.vardoong.journal.global.response.ResponseFactory;
 import com.vardoong.journal.global.response.ResultResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -19,6 +22,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -40,14 +45,18 @@ public class NoticeController {
     @CommonErrorResponses
     @ApiResponse(responseCode = "200", description = "성공",
             content = @Content(schema = @Schema(implementation = NoticesResponse.class)))
-    public ResponseEntity<ResultResponse<NoticesResponse>> getNotices() {
+    public ResponseEntity<ResultResponse<NoticesResponse>> getNotices(
+            @ParameterObject @Valid PageRequestDto pageRequestDto,
+            @ParameterObject NoticesRequest request
+    ) {
 
-        List<Notice> notices = noticeQueryService.getNotices(false);
-        List<NoticeSummaryResponse> items = noticeMapper.toListItemResponse(notices);
+        Page<Notice> notices = noticeQueryService.getNotices(pageRequestDto, request);
+        List<NoticeSummaryResponse> items = noticeMapper.toListItemResponse(notices.getContent());
 
         return ResponseFactory.ok(
                 NoticesResponse.builder()
                         .items(items)
+                        .pageMeta(PageMeta.from(notices))
                         .build()
         );
     }

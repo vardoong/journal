@@ -1,12 +1,17 @@
 package com.vardoong.journal.domain.notice.application.service;
 
+import com.vardoong.journal.domain.common.api.dto.reqeust.PageRequestDto;
 import com.vardoong.journal.domain.common.exception.DomainNotFoundException;
 import com.vardoong.journal.domain.common.exception.DomainStateException;
+import com.vardoong.journal.domain.notice.api.dto.request.NoticesAdminRequest;
+import com.vardoong.journal.domain.notice.api.dto.request.NoticesRequest;
 import com.vardoong.journal.domain.notice.domain.model.Notice;
 import com.vardoong.journal.domain.notice.domain.model.NoticeComment;
 import com.vardoong.journal.domain.notice.domain.repository.NoticeCommentRepository;
 import com.vardoong.journal.domain.notice.domain.repository.NoticeRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,12 +26,17 @@ public class NoticeQueryService {
     private final NoticeRepository noticeRepository;
     private final NoticeCommentRepository noticeCommentRepository;
 
-    public List<Notice> getNotices(boolean isAdmin) {
-        if (isAdmin) {
-            return noticeRepository.findAll();
-        } else {
-            return noticeRepository.findVisible();
-        }
+    // [일반] 조회 가능 공지사항 목록
+    public Page<Notice> getNotices(PageRequestDto pageRequestDto, NoticesRequest request) {
+        Pageable pageable = pageRequestDto.toPageable(request.toSort());
+        return noticeRepository.findVisible(pageable);
+    }
+
+    // [관리자] 전체 공지사항 목록
+    public Page<Notice> getNotices(PageRequestDto pageRequestDto, NoticesAdminRequest request) {
+        Pageable pageable = pageRequestDto.toPageable(request.toSort());
+
+        return noticeRepository.findAll(pageable);
     }
 
     @Transactional

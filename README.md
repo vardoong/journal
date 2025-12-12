@@ -214,7 +214,7 @@ sequenceDiagram
     - 형식: `xxxId`
     - 예) `memberId`, `noticeId`, `noticeCommentId`
 
-- 자세한 내용: [docs/Naming-rule.md](docs/Naming-rule.md)
+- 자세한 내용: [docs/naming-rule.md](docs/naming-rule)
 
 ---
 
@@ -229,3 +229,16 @@ sequenceDiagram
     - 예상 가능한 비즈니스/도메인 에러: WARN
     - 상태 이상/알 수 없는 에러: ERROR + stack trace
 - 자세한 내용: [docs/error-handling.md](docs/error-handling.md)
+
+---
+
+# 📄 Pagination / Sorting 규약
+
+목록 조회 API의 페이징/정렬(Query Params) 규칙은 아래 문서를 따릅니다.
+
+- 공통: `page`, `size` (요청은 **1-base**, 내부 변환은 0-base)
+- 관리자: `sort`, `direction` (도메인별 **화이트리스트 enum**만 허용)
+
+👉 자세한 내용: [docs/pagination.md](docs/pagination.md)
+
+---
