@@ -1,5 +1,6 @@
 package com.vardoong.journal.global.config.security;
 
+import com.vardoong.journal.domain.auth.infra.jwt.JwtAuthException;
 import com.vardoong.journal.global.response.ErrorResponse;
 import com.vardoong.journal.global.response.ResponseCode;
 import jakarta.servlet.http.HttpServletRequest;
@@ -27,12 +28,18 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
             HttpServletResponse response,
             AuthenticationException authException
     ) throws IOException {
+
+        ResponseCode responseCode =
+                (authException instanceof JwtAuthException jwtEx)
+                        ? jwtEx.getResponseCode()
+                        : ResponseCode.UNAUTHORIZED;
+
         response.setCharacterEncoding("UTF-8");
-        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setStatus(responseCode.getHttpStatus().value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.getWriter().write(
                 objectMapper.writeValueAsString(
-                        ErrorResponse.of(ResponseCode.UNAUTHORIZED)
+                        ErrorResponse.of(responseCode)
                 )
         );
     }

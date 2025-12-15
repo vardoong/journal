@@ -3,7 +3,6 @@ package com.vardoong.journal.domain.auth.infra.jwt;
 import com.vardoong.journal.domain.member.domain.model.Member;
 import com.vardoong.journal.domain.member.domain.model.MemberRepository;
 import com.vardoong.journal.global.dto.MemberPrincipal;
-import com.vardoong.journal.global.exception.CommonException;
 import com.vardoong.journal.global.response.ResponseCode;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -43,7 +42,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         if (!jwtProvider.validateToken(token)) {
-            throw new CommonException(ResponseCode.INVALID_TOKEN);
+            throw new JwtAuthException(ResponseCode.INVALID_TOKEN);
         }
 
         Long memberId = jwtProvider.getMemberId(token);
@@ -55,7 +54,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 .collect(Collectors.toList());
 
         Member member = memberRepository.findById(memberId)
-                .orElseThrow(() -> new CommonException(ResponseCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new JwtAuthException(ResponseCode.INVALID_TOKEN));
 
         // principal 을 LoginUser 로 생성
         MemberPrincipal memberPrincipal = MemberPrincipal.from(member, authorities);
