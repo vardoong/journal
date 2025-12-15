@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
+import java.time.Duration;
 import java.util.Date;
 import java.util.List;
 
@@ -23,20 +24,38 @@ public class JwtProvider {
     private String secret;
     private Key key;
 
-    @Value("${custom.jwt.expiration}")
-    private long expiration; // 초 단위
+    @Value("${custom.jwt.access-expiration-seconds}")
+    private long accessExpirationSeconds;
+
+    @Value("${custom.jwt.refresh-expiration-seconds}")
+    private long refreshExpirationSeconds;
 
     @PostConstruct
     public void initKey() {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
-    public String generateToken(Long userId, List<String> roles) {
+    public Duration getRefreshTokenTtl() {
+        return Duration.ofSeconds(refreshExpirationSeconds);
+    }
+
+    public String createAccessToken(Long memberId, List<String> roles) {
         return Jwts.builder()
-                .setSubject(userId.toString())
+                .setSubject(memberId.toString())
                 .claim("roles", roles)
+                .claim("type", "ACCESS")
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + (expiration * 1000)))
+                .setExpiration(new Date(System.currentTimeMillis() + accessExpirationSeconds * 1000))
+                .signWith(key)
+                .compact();
+    }
+
+    public String createRefreshToken(Long memberId) {
+        return Jwts.builder()
+                .setSubject(memberId.toString())
+                .claim("type", "REFRESH")
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + refreshExpirationSeconds * 1000))
                 .signWith(key)
                 .compact();
     }
@@ -79,5 +98,18 @@ public class JwtProvider {
             return bearer.substring(7);
         }
         return null;
+    }
+
+    public boolean isRefreshToken(String token) {
+        Claims claims = parseClaims(token);
+        return "REFRESH".equals(claims.get("type"));
+    }
+
+    public Claims parseClaims(String token) {
+        return Jwts.parserBuilder()
+                .setSigningKey(key)
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
     }
 }

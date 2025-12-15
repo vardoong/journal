@@ -1,10 +1,12 @@
 package com.vardoong.journal.domain.auth.api.controller;
 
 import com.vardoong.journal.domain.auth.api.dto.request.LoginRequest;
+import com.vardoong.journal.domain.auth.api.dto.request.RefreshTokenRequest;
 import com.vardoong.journal.domain.auth.api.dto.request.SignupRequest;
 import com.vardoong.journal.domain.auth.api.dto.response.TokenResponse;
 import com.vardoong.journal.domain.auth.application.service.AuthService;
 import com.vardoong.journal.global.annotation.CommonErrorResponses;
+import com.vardoong.journal.global.dto.MemberPrincipal;
 import com.vardoong.journal.global.response.ResponseFactory;
 import com.vardoong.journal.global.response.ResultResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -15,6 +17,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -34,8 +37,7 @@ public class AuthController {
     @ApiResponse(responseCode = "200", description = "회원가입 성공",
             content = @Content(schema = @Schema(implementation = TokenResponse.class)))
     public ResponseEntity<ResultResponse<TokenResponse>> signup(@Valid @RequestBody SignupRequest request) {
-        String token = authService.signup(request);
-        return ResponseFactory.ok(new TokenResponse(token));
+        return ResponseFactory.ok(authService.signup(request));
     }
 
     @PostMapping("/login")
@@ -44,8 +46,22 @@ public class AuthController {
     @ApiResponse(responseCode = "200", description = "로그인 성공",
             content = @Content(schema = @Schema(implementation = TokenResponse.class)))
     public ResponseEntity<ResultResponse<TokenResponse>> login(@Valid @RequestBody LoginRequest request) {
-        String token = authService.login(request);
-        return ResponseFactory.ok(new TokenResponse(token));
+        return ResponseFactory.ok(authService.login(request));
     }
 
+    @PostMapping("/token/refresh")
+    public ResponseEntity<ResultResponse<TokenResponse>> refresh(
+            @RequestBody RefreshTokenRequest request
+    ) {
+        TokenResponse response = authService.refresh(request.refreshToken());
+        return ResponseFactory.ok(response);
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<ResultResponse<Void>> logout(
+            @AuthenticationPrincipal MemberPrincipal principal
+    ) {
+        authService.logout(principal.getMemberId());
+        return ResponseFactory.ok();
+    }
 }

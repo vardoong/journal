@@ -2,6 +2,10 @@ package com.vardoong.journal.domain.auth.application.service;
 
 import com.vardoong.journal.domain.auth.api.dto.request.LoginRequest;
 import com.vardoong.journal.domain.auth.api.dto.request.SignupRequest;
+import com.vardoong.journal.domain.auth.api.dto.response.TokenResponse;
+import com.vardoong.journal.domain.auth.infra.RedisRefreshTokenRepository;
+import com.vardoong.journal.domain.auth.infra.RefreshTokenRepository;
+import com.vardoong.journal.domain.auth.infra.jwt.JwtAuthException;
 import com.vardoong.journal.domain.auth.infra.jwt.JwtProvider;
 import com.vardoong.journal.domain.common.exception.DomainDuplicateException;
 import com.vardoong.journal.domain.common.exception.DomainNotFoundException;
@@ -18,8 +22,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -27,12 +29,14 @@ public class AuthService {
     private final JwtProvider jwtProvider;
     private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
+    private final RefreshTokenRepository refreshTokenRepository;
+    private final RedisRefreshTokenRepository redisRefreshTokenRepository;
 
     /**
      * 회원가입
      */
     @Transactional
-    public String signup(SignupRequest request) {
+    public TokenResponse signup(SignupRequest request) {
         //  1. 중복체크
         //  1-1. 아이디(이메일) 중복 체크
         if (memberRepository.existsByEmail(new Email(request.email()))) {
@@ -68,18 +72,14 @@ public class AuthService {
         Member savedMember = memberRepository.save(member);
 
         // 6. 토큰 생성
-        List<String> roles = savedMember.getRoles().stream()
-                .map(role -> role.getId().getRole().name())
-                .toList();
-
-        return jwtProvider.generateToken(savedMember.getId(), roles);
+        return getTokenResponse(savedMember);
     }
 
     /**
      * 로그인
      */
     @Transactional(readOnly = true)
-    public String login(LoginRequest request) {
+    public TokenResponse login(LoginRequest request) {
         // 1. 아이디로 회원 조회
         Member member = memberRepository.findByEmail(new Email(request.email()))
                 .orElseThrow(() -> new DomainNotFoundException("회원"));
@@ -90,9 +90,47 @@ public class AuthService {
         }
 
         // 3. 토큰 발급
-        List<String> roles = member.getRoles().stream()
-                .map(role -> role.getId().getRole().name())
-                .toList();
-        return jwtProvider.generateToken(member.getId(), roles);
+        return getTokenResponse(member);
+    }
+
+    private TokenResponse getTokenResponse(Member member) {
+
+        String accessToken = jwtProvider.createAccessToken(member.getId(), member.getRoleNames());
+        String refreshToken = jwtProvider.createRefreshToken(member.getId());
+
+        redisRefreshTokenRepository.save(
+                member.getId(),
+                refreshToken,
+                jwtProvider.getRefreshTokenTtl()
+        );
+        return new TokenResponse(accessToken, refreshToken);
+    }
+
+    @Transactional
+    public TokenResponse refresh(String refreshToken) {
+
+        if (!jwtProvider.validateToken(refreshToken)) {
+            throw new JwtAuthException(ResponseCode.INVALID_TOKEN);
+        }
+
+        Long memberId = jwtProvider.getMemberId(refreshToken);
+
+        String savedToken = refreshTokenRepository.find(memberId)
+                .orElseThrow(() -> new JwtAuthException(ResponseCode.INVALID_TOKEN));
+
+        if (!savedToken.equals(refreshToken)) {
+            throw new JwtAuthException(ResponseCode.INVALID_TOKEN);
+        }
+
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new JwtAuthException(ResponseCode.INVALID_TOKEN));
+
+        String newAccessToken = jwtProvider.createAccessToken(member.getId(), member.getRoleNames());
+
+        return new TokenResponse(newAccessToken, refreshToken);
+    }
+
+    public void logout(Long memberId) {
+        refreshTokenRepository.delete(memberId);
     }
 }

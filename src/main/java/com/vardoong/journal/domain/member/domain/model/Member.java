@@ -11,6 +11,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -55,6 +56,12 @@ public class Member extends BaseAuditEntity {
     @Builder.Default
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "member", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<MemberRole> roles = new HashSet<>();
+
+    public List<String> getRoleNames() {
+        return roles.stream()
+                .map(memberRole -> memberRole.getId().getRole().name())
+                .toList();
+    }
 
     public void changeName(String newName) {
         this.name = newName;
