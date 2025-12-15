@@ -14,9 +14,4 @@ public enum NoticeSortType implements SortType {
     NoticeSortType(String property) {
         this.property = property;
     }
-
-    @Override
-    public String getProperty() {
-        return property;
-    }
 }
