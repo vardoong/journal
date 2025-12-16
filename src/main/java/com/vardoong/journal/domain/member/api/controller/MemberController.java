@@ -7,9 +7,9 @@ import com.vardoong.journal.domain.member.application.service.MemberQueryService
 import com.vardoong.journal.domain.member.domain.model.Member;
 import com.vardoong.journal.domain.member.infra.MemberMapper;
 import com.vardoong.journal.global.annotation.CommonErrorResponses;
-import com.vardoong.journal.global.dto.MemberPrincipal;
 import com.vardoong.journal.global.response.ResponseFactory;
 import com.vardoong.journal.global.response.ResultResponse;
+import com.vardoong.journal.global.security.MemberPrincipal;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -40,7 +40,7 @@ public class MemberController {
             @AuthenticationPrincipal MemberPrincipal memberPrincipal,
             @Valid @RequestBody MemberUpdateRequest request
     ) {
-        memberCommandService.updateMember(memberPrincipal.getMemberId(), request);
+        memberCommandService.updateMember(memberPrincipal.memberId(), request);
         return ResponseFactory.ok();
     }
 
@@ -53,7 +53,7 @@ public class MemberController {
     public ResponseEntity<ResultResponse<MemberDetailResponse>> getMe(
             @AuthenticationPrincipal MemberPrincipal memberPrincipal
     ) {
-        Member member = memberQueryService.getMember(memberPrincipal.getMemberId());
+        Member member = memberQueryService.getMember(memberPrincipal.memberId());
         return ResponseFactory.ok(
                 memberMapper.toDetailResponse(member)
         );

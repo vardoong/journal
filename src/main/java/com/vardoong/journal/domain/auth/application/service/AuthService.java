@@ -7,6 +7,7 @@ import com.vardoong.journal.domain.auth.infra.RedisRefreshTokenRepository;
 import com.vardoong.journal.domain.auth.infra.RefreshTokenRepository;
 import com.vardoong.journal.domain.auth.infra.jwt.JwtAuthException;
 import com.vardoong.journal.domain.auth.infra.jwt.JwtProvider;
+import com.vardoong.journal.domain.auth.infra.security.LoginUserDetails;
 import com.vardoong.journal.domain.common.exception.DomainDuplicateException;
 import com.vardoong.journal.domain.common.exception.DomainNotFoundException;
 import com.vardoong.journal.domain.member.domain.model.Member;
@@ -15,9 +16,11 @@ import com.vardoong.journal.domain.member.domain.model.Role;
 import com.vardoong.journal.domain.member.domain.vo.Address;
 import com.vardoong.journal.domain.member.domain.vo.Email;
 import com.vardoong.journal.domain.member.domain.vo.MobileNo;
-import com.vardoong.journal.global.exception.CommonException;
 import com.vardoong.journal.global.response.ResponseCode;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +34,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokenRepository refreshTokenRepository;
     private final RedisRefreshTokenRepository redisRefreshTokenRepository;
+    private final AuthenticationManager authenticationManager;
 
     /**
      * 회원가입
@@ -79,16 +83,17 @@ public class AuthService {
      * 로그인
      */
     public TokenResponse login(LoginRequest request) {
-        // 1. 아이디로 회원 조회
-        Member member = memberRepository.findByEmail(new Email(request.email()))
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(request.email(), request.password())
+        );
+
+        LoginUserDetails loginUserDetails = (LoginUserDetails) authentication.getPrincipal();
+        if (loginUserDetails == null) {
+            throw new DomainNotFoundException("회원");
+        }
+        Member member = memberRepository.findById(loginUserDetails.getMemberId())
                 .orElseThrow(() -> new DomainNotFoundException("회원"));
 
-        // 2. 비밀번호 일치 여부 확인
-        if (!passwordEncoder.matches(request.password(), member.getPassword())) {
-            throw new CommonException(ResponseCode.PASSWORD_MISMATCH);
-        }
-
-        // 3. 토큰 발급
         return getTokenResponse(member);
     }
 

@@ -6,9 +6,9 @@ import com.vardoong.journal.domain.auth.api.dto.request.SignupRequest;
 import com.vardoong.journal.domain.auth.api.dto.response.TokenResponse;
 import com.vardoong.journal.domain.auth.application.service.AuthService;
 import com.vardoong.journal.global.annotation.CommonErrorResponses;
-import com.vardoong.journal.global.dto.MemberPrincipal;
 import com.vardoong.journal.global.response.ResponseFactory;
 import com.vardoong.journal.global.response.ResultResponse;
+import com.vardoong.journal.global.security.MemberPrincipal;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -69,7 +69,7 @@ public class AuthController {
     public ResponseEntity<ResultResponse<Void>> logout(
             @AuthenticationPrincipal MemberPrincipal principal
     ) {
-        authService.logout(principal.getMemberId());
+        authService.logout(principal.memberId());
         return ResponseFactory.ok();
     }
 }

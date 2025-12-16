@@ -1,9 +1,11 @@
-package com.vardoong.journal.domain.auth.infra.jwt;
+package com.vardoong.journal.domain.auth.infra.security;
 
+import com.vardoong.journal.domain.auth.infra.jwt.JwtAuthException;
+import com.vardoong.journal.domain.auth.infra.jwt.JwtProvider;
 import com.vardoong.journal.domain.member.domain.model.Member;
 import com.vardoong.journal.domain.member.domain.model.MemberRepository;
-import com.vardoong.journal.global.dto.MemberPrincipal;
 import com.vardoong.journal.global.response.ResponseCode;
+import com.vardoong.journal.global.security.MemberPrincipal;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -56,13 +58,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new JwtAuthException(ResponseCode.INVALID_TOKEN));
 
-        // principal 을 LoginUser 로 생성
+        // principal 을 MemberPrincipal 로 생성
         MemberPrincipal memberPrincipal = MemberPrincipal.from(member, authorities);
 
         Authentication auth = new UsernamePasswordAuthenticationToken(
                 memberPrincipal, // principal
                 null, // credentials (JWT 쓰니까 null)
-                memberPrincipal.getAuthorities()
+                authorities
         );
         SecurityContextHolder.getContext().setAuthentication(auth);
         filterChain.doFilter(request, response);

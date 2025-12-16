@@ -11,10 +11,10 @@ import com.vardoong.journal.domain.notice.domain.model.Notice;
 import com.vardoong.journal.domain.notice.domain.model.NoticeComment;
 import com.vardoong.journal.domain.notice.infra.NoticeMapper;
 import com.vardoong.journal.global.annotation.CommonErrorResponses;
-import com.vardoong.journal.global.dto.MemberPrincipal;
 import com.vardoong.journal.global.response.PageMeta;
 import com.vardoong.journal.global.response.ResponseFactory;
 import com.vardoong.journal.global.response.ResultResponse;
+import com.vardoong.journal.global.security.MemberPrincipal;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -118,7 +118,7 @@ public class NoticeController {
             @Valid @RequestBody NoticeCommentUpdateRequest request,
             @AuthenticationPrincipal MemberPrincipal memberPrincipal
     ) {
-        noticeCommandService.updateNoticeComment(noticeId, noticeCommentId, request, memberPrincipal.getMemberId());
+        noticeCommandService.updateNoticeComment(noticeId, noticeCommentId, request, memberPrincipal.memberId());
 
         return ResponseFactory.ok();
     }
@@ -133,7 +133,7 @@ public class NoticeController {
             @PathVariable long noticeCommentId,
             @AuthenticationPrincipal MemberPrincipal memberPrincipal
     ) {
-        noticeCommandService.deleteNoticeComment(noticeId, noticeCommentId, memberPrincipal.getMemberId());
+        noticeCommandService.deleteNoticeComment(noticeId, noticeCommentId, memberPrincipal.memberId());
 
         return ResponseFactory.ok();
     }

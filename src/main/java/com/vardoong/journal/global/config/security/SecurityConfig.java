@@ -1,11 +1,13 @@
 package com.vardoong.journal.global.config.security;
 
-import com.vardoong.journal.domain.auth.infra.jwt.JwtAuthenticationFilter;
 import com.vardoong.journal.domain.auth.infra.jwt.JwtProvider;
+import com.vardoong.journal.domain.auth.infra.security.JwtAuthenticationFilter;
 import com.vardoong.journal.domain.member.domain.model.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -51,7 +53,7 @@ public class SecurityConfig {
                         .permitAll()
 
                         // 관리자 API는 ADMIN 권한 필요
-                        .requestMatchers("/admin/**")
+                        .requestMatchers("/v1/admin/**")
                         .hasRole("ADMIN")
 
                         // 나머지는 인증 필요
@@ -71,6 +73,11 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) {
+        return configuration.getAuthenticationManager();
     }
 
 }
