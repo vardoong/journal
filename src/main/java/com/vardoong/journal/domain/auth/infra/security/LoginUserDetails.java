@@ -58,6 +58,6 @@ public class LoginUserDetails implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return status == MemberStatus.ACTIVE;
+        return status.isLoginAllowed();
     }
 }
