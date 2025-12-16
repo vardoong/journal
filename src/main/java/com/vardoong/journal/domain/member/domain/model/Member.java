@@ -50,6 +50,15 @@ public class Member extends BaseAuditEntity {
     @Column(name = "nickname", nullable = false, length = 20)
     private String nickname;
 
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 20)
+    private MemberStatus status = MemberStatus.ACTIVE;
+
+    @Builder.Default
+    @Column(name = "locked", nullable = false)
+    private boolean locked = false;
+
     @Embedded
     private Address address;
 

@@ -1,5 +1,6 @@
 package com.vardoong.journal.global.exception;
 
+import com.vardoong.journal.domain.auth.infra.security.WithdrawnAccountException;
 import com.vardoong.journal.domain.common.exception.*;
 import com.vardoong.journal.global.response.ErrorResponse;
 import com.vardoong.journal.global.response.ResponseCode;
@@ -10,6 +11,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.transaction.TransactionSystemException;
@@ -211,9 +215,52 @@ public class GlobalExceptionHandler {
         }
     }
 
+    @ExceptionHandler(WithdrawnAccountException.class)
+    public ResponseEntity<ErrorResponse> handleWithdrawnAccountException(WithdrawnAccountException ex) {
+        ResponseCode responseCode = ResponseCode.USER_WITHDRAWN;
+        return ResponseFactory.error(responseCode);
+    }
+
+    // 사용자 unable (status)
+    @ExceptionHandler(DisabledException.class)
+    public ResponseEntity<ErrorResponse> handleDisabledException(DisabledException ex) {
+        ResponseCode responseCode = ResponseCode.USER_SUSPENDED;
+        return ResponseFactory.error(responseCode);
+    }
+
+    // 사용자 unable (locked)
+    @ExceptionHandler(LockedException.class)
+    public ResponseEntity<ErrorResponse> handleLockedException(LockedException ex) {
+        ResponseCode responseCode = ResponseCode.USER_LOCKED;
+        return ResponseFactory.error(responseCode);
+    }
+
     // 인증 실패 (401 Unauthorized)
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ErrorResponse> handleAuthenticationException(AuthenticationException ex, HttpServletRequest request) {
+
+        // UserDetailsService에서 던진 예외가 DaoAuthenticationProvider에서 래핑되는 케이스 처리
+        if (ex instanceof InternalAuthenticationServiceException internalEx) {
+            Throwable cause = internalEx.getCause();
+
+            if (cause instanceof WithdrawnAccountException) {
+                ResponseCode responseCode = ResponseCode.USER_WITHDRAWN;
+
+                log.warn(
+                        "[AUTH-EX] code={}, path={}, method={}, message={}, exception={}",
+                        responseCode.getCode(),
+                        request.getRequestURI(),
+                        request.getMethod(),
+                        cause.getMessage(),
+                        cause.getClass().getSimpleName(),
+                        ex
+                );
+
+                return ResponseFactory.error(responseCode);
+            }
+        }
+
+        // 인증 실패
         ResponseCode responseCode = ResponseCode.UNAUTHORIZED;
 
         log.warn(

@@ -12,6 +12,7 @@ import com.vardoong.journal.domain.common.exception.DomainDuplicateException;
 import com.vardoong.journal.domain.common.exception.DomainNotFoundException;
 import com.vardoong.journal.domain.member.domain.model.Member;
 import com.vardoong.journal.domain.member.domain.model.MemberRepository;
+import com.vardoong.journal.domain.member.domain.model.MemberStatus;
 import com.vardoong.journal.domain.member.domain.model.Role;
 import com.vardoong.journal.domain.member.domain.vo.Address;
 import com.vardoong.journal.domain.member.domain.vo.Email;
@@ -24,6 +25,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -62,6 +65,8 @@ public class AuthService {
                 .name(request.name())
                 .mobileNo(new MobileNo(request.mobileNo()))
                 .nickname(request.nickname())
+                .status(MemberStatus.ACTIVE)
+                .locked(false)
                 .address(new Address(
                         request.roadNameAddr(),
                         request.dtlAddr(),
@@ -87,10 +92,9 @@ public class AuthService {
                 new UsernamePasswordAuthenticationToken(request.email(), request.password())
         );
 
-        LoginUserDetails loginUserDetails = (LoginUserDetails) authentication.getPrincipal();
-        if (loginUserDetails == null) {
-            throw new DomainNotFoundException("회원");
-        }
+        LoginUserDetails loginUserDetails = (LoginUserDetails)
+                Objects.requireNonNull(authentication.getPrincipal(), "principal is null");
+
         Member member = memberRepository.findById(loginUserDetails.getMemberId())
                 .orElseThrow(() -> new DomainNotFoundException("회원"));
 

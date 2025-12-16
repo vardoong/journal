@@ -2,6 +2,7 @@ package com.vardoong.journal.domain.auth.infra.security;
 
 import com.vardoong.journal.domain.member.domain.model.Member;
 import com.vardoong.journal.domain.member.domain.model.MemberRepository;
+import com.vardoong.journal.domain.member.domain.model.MemberStatus;
 import com.vardoong.journal.domain.member.domain.vo.Email;
 import com.vardoong.journal.global.exception.CommonException;
 import com.vardoong.journal.global.response.ResponseCode;
@@ -24,6 +25,10 @@ public class LoginUserDetailsService implements UserDetailsService {
         Member member = memberRepository.findByEmail(new Email(email))
                 .orElseThrow(() -> new CommonException(ResponseCode.USER_NOT_FOUND));
 
+        if (member.getStatus() == MemberStatus.WITHDRAWN) {
+            throw new WithdrawnAccountException();
+        }
+
         var authorities = member.getRoles().stream()
                 .map(r -> new SimpleGrantedAuthority("ROLE_" + r.getId().getRole().name()))
                 .toList();
@@ -32,6 +37,8 @@ public class LoginUserDetailsService implements UserDetailsService {
                 member.getId(),
                 member.getEmail().value(),
                 member.getPassword(),
+                member.getStatus(),
+                member.isLocked(),
                 authorities
         );
     }

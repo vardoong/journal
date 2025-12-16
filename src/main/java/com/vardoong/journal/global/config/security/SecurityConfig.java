@@ -49,7 +49,7 @@ public class SecurityConfig {
                         .permitAll()
 
                         // 로그인, 회원가입 허용
-                        .requestMatchers("/*/auth/**")
+                        .requestMatchers("/*/auth/signup", "/*/auth/login")
                         .permitAll()
 
                         // 관리자 API는 ADMIN 권한 필요

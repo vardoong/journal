@@ -53,7 +53,16 @@ public enum ResponseCode {
     INVALID_TOKEN("1003", HttpStatus.UNAUTHORIZED, "유효하지 않은 토큰입니다."),
 
     @Schema(description = "권한이 없습니다.")
-    UNAUTHORIZED_ACCESS("1004", HttpStatus.FORBIDDEN, "권한이 없습니다.");
+    UNAUTHORIZED_ACCESS("1004", HttpStatus.FORBIDDEN, "권한이 없습니다."),
+
+    @Schema(description = "정지된 사용자입니다.")
+    USER_SUSPENDED("1005", HttpStatus.FORBIDDEN, "정지된 사용자입니다."),
+
+    @Schema(description = "잠긴 사용자입니다.")
+    USER_LOCKED("1006", HttpStatus.FORBIDDEN, "잠긴 사용자입니다."),
+
+    @Schema(description = "탈퇴한 사용자입니다.")
+    USER_WITHDRAWN("1007", HttpStatus.FORBIDDEN, "탈퇴한 사용자입니다.");
 
 
     private final String code;
