@@ -1,6 +1,8 @@
 package com.vardoong.journal.domain.member.api.controller.admin;
 
+import com.vardoong.journal.domain.common.api.dto.reqeust.PageRequestDto;
 import com.vardoong.journal.domain.member.api.dto.request.MemberUpdateRequest;
+import com.vardoong.journal.domain.member.api.dto.request.MembersAdminRequest;
 import com.vardoong.journal.domain.member.api.dto.response.MemberDetailResponse;
 import com.vardoong.journal.domain.member.api.dto.response.MemberSummaryResponse;
 import com.vardoong.journal.domain.member.api.dto.response.MembersResponse;
@@ -9,6 +11,7 @@ import com.vardoong.journal.domain.member.application.service.MemberQueryService
 import com.vardoong.journal.domain.member.domain.model.Member;
 import com.vardoong.journal.domain.member.infra.MemberMapper;
 import com.vardoong.journal.global.annotation.CommonErrorResponses;
+import com.vardoong.journal.global.response.PageMeta;
 import com.vardoong.journal.global.response.ResponseFactory;
 import com.vardoong.journal.global.response.ResultResponse;
 import com.vardoong.journal.global.security.MemberPrincipal;
@@ -19,6 +22,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -42,13 +47,17 @@ public class MemberAdminController {
     @CommonErrorResponses
     @ApiResponse(responseCode = "200", description = "성공",
             content = @Content(schema = @Schema(implementation = MembersResponse.class)))
-    public ResponseEntity<ResultResponse<MembersResponse>> getMembers() {
-        List<Member> members = memberQueryService.getMembers();
-        List<MemberSummaryResponse> items = memberMapper.toListItemResponses(members);
+    public ResponseEntity<ResultResponse<MembersResponse>> getMembers(
+            @ParameterObject @Valid PageRequestDto pageRequestDto,
+            @ParameterObject @Valid MembersAdminRequest request
+    ) {
+        Page<Member> members = memberQueryService.getMembers(pageRequestDto, request);
+        List<MemberSummaryResponse> items = memberMapper.toListItemResponses(members.getContent());
 
         return ResponseFactory.ok(
                 MembersResponse.builder()
                         .items(items)
+                        .pageMeta(PageMeta.from(members))
                         .build());
     }
 

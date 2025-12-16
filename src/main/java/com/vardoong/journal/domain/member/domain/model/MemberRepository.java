@@ -3,8 +3,9 @@ package com.vardoong.journal.domain.member.domain.model;
 import com.vardoong.journal.domain.member.domain.exception.MemberNotFoundException;
 import com.vardoong.journal.domain.member.domain.vo.Email;
 import com.vardoong.journal.domain.member.domain.vo.MobileNo;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
-import java.util.List;
 import java.util.Optional;
 
 public interface MemberRepository {
@@ -16,7 +17,7 @@ public interface MemberRepository {
 
     Optional<Member> findById(Long id);
 
-    List<Member> findAll();
+    Page<Member> findAll(Pageable pageable);
 
     Member save(Member member);
 

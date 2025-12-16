@@ -1,0 +1,21 @@
+package com.vardoong.journal.domain.member.api.dto.request;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import org.springframework.data.domain.Sort;
+
+public record MembersAdminRequest(
+        @Schema(description = "정렬 필드", defaultValue = "CREATED_AT", example = "CREATED_AT")
+        MemberSortType sort,
+
+        @Schema(description = "정렬 방향", defaultValue = "DESC", example = "DESC")
+        Sort.Direction direction
+) {
+    public MembersAdminRequest {
+        sort = (sort == null) ? MemberSortType.CREATED_AT : sort;
+        direction = (direction == null) ? Sort.Direction.DESC : direction;
+    }
+
+    public Sort toSort() {
+        return sort.toSort(direction);
+    }
+}
