@@ -78,7 +78,6 @@ public class AuthService {
     /**
      * 로그인
      */
-    @Transactional(readOnly = true)
     public TokenResponse login(LoginRequest request) {
         // 1. 아이디로 회원 조회
         Member member = memberRepository.findByEmail(new Email(request.email()))
@@ -106,7 +105,6 @@ public class AuthService {
         return new TokenResponse(accessToken, refreshToken);
     }
 
-    @Transactional
     public TokenResponse refresh(String refreshToken) {
 
         if (!jwtProvider.validateToken(refreshToken)) {

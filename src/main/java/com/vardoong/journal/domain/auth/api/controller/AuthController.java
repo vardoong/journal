@@ -50,6 +50,10 @@ public class AuthController {
     }
 
     @PostMapping("/token/refresh")
+    @Operation(summary = "토큰 리프레시", description = "리프레시 토큰을 확인하여 인증 토큰 갱신")
+    @CommonErrorResponses
+    @ApiResponse(responseCode = "200", description = "토큰 리프레시 성공",
+            content = @Content(schema = @Schema(implementation = TokenResponse.class)))
     public ResponseEntity<ResultResponse<TokenResponse>> refresh(
             @RequestBody RefreshTokenRequest request
     ) {
@@ -58,6 +62,10 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
+    @Operation(summary = "로그아웃", description = "레디스에서 토큰 정보 삭제")
+    @CommonErrorResponses
+    @ApiResponse(responseCode = "200", description = "로그아웃 성공",
+            content = @Content(schema = @Schema(implementation = ResultResponse.class)))
     public ResponseEntity<ResultResponse<Void>> logout(
             @AuthenticationPrincipal MemberPrincipal principal
     ) {
