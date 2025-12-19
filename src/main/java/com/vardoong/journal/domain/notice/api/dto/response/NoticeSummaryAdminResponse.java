@@ -25,6 +25,9 @@ public record NoticeSummaryAdminResponse(
         Integer viewCount,
 
         @Schema(description = "삭제 여부")
-        boolean deleted
+        boolean deleted,
+
+        @Schema(description = "생성 일시")
+        Instant createdAt
 ) {
 }
