@@ -17,7 +17,8 @@ public interface MemberRepository {
 
     Optional<Member> findById(Long id);
 
-    Page<Member> findAll(Pageable pageable);
+    // roles까지 한 번에 가져오는 버전
+    Page<Member> findAllBy(Pageable pageable);
 
     Member save(Member member);
 

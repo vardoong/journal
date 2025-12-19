@@ -20,7 +20,7 @@ public class MemberQueryService {
     public Page<Member> getMembers(PageRequestDto pageRequestDto, MembersAdminRequest request) {
         Pageable pageable = pageRequestDto.toPageable(request.toSort());
 
-        return memberRepository.findAll(pageable);
+        return memberRepository.findAllBy(pageable);
     }
 
     public Member getMember(Long memberId) {

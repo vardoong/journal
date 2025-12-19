@@ -16,6 +16,10 @@ public record MemberDetailResponse(
         String mobileNo,
         @Schema(description = "별명")
         String nickname,
+        @Schema(description = "상태")
+        String status,
+        @Schema(description = "잠금 여부")
+        boolean locked,
         @Schema(description = "도로 명 주소")
         String roadNameAddr,
         @Schema(description = "상세 주소")

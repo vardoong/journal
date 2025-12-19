@@ -3,6 +3,7 @@ package com.vardoong.journal.domain.member.api.dto.response;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.Instant;
+import java.util.Set;
 
 @Schema(description = "회원 목록용 dto")
 public record MemberSummaryResponse(
@@ -16,12 +17,12 @@ public record MemberSummaryResponse(
         String mobileNo,
         @Schema(description = "별명")
         String nickname,
+        @Schema(description = "상태")
+        String status,
+        @Schema(description = "잠금 여부")
+        boolean locked,
+        @Schema(description = "역할")
+        Set<String> roleNames,
         @Schema(description = "생성일시")
-        Instant createdAt,
-        @Schema(description = "생성자")
-        Long createdBy,
-        @Schema(description = "수정일시")
-        Instant updatedAt,
-        @Schema(description = "수정자")
-        Long updatedBy
+        Instant createdAt
 ) {}
