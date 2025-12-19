@@ -39,3 +39,7 @@ custom:
         secret: super-duper-extreme-very-long-secret-key-key-key-year25-month12-christmas
         access-expiration-seconds: 1800      # 30분
         refresh-expiration-seconds: 1209600  # 14일
+    cors:
+        allowed-origins:
+            - http://localhost:5173
+            - http://127.0.0.1:5173
