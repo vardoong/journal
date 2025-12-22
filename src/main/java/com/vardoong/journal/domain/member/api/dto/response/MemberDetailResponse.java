@@ -3,6 +3,7 @@ package com.vardoong.journal.domain.member.api.dto.response;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.Instant;
+import java.util.Set;
 
 @Schema(description = "회원 상세 조회 response")
 public record MemberDetailResponse(
@@ -26,6 +27,8 @@ public record MemberDetailResponse(
         String dtlAddr,
         @Schema(description = "우편번호")
         String postcode,
+        @Schema(description = "역할")
+        Set<String> roleNames,
         @Schema(description = "생성일시")
         Instant createdAt,
         @Schema(description = "생성자")
