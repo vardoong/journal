@@ -35,8 +35,13 @@ public class NoticeQueryService {
     // [관리자] 전체 공지사항 목록
     public Page<Notice> getNotices(PageRequestDto pageRequestDto, NoticesAdminRequest request) {
         Pageable pageable = pageRequestDto.toPageable(request.toSort());
+        String searchText = request.searchText();
 
-        return noticeRepository.findAll(pageable);
+        if (searchText == null || searchText.isBlank()) {
+            return noticeRepository.findAll(pageable);
+        } else {
+            return noticeRepository.findAllByTitle(pageable, searchText);
+        }
     }
 
     @Transactional

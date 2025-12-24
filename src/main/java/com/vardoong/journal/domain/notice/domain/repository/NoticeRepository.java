@@ -10,6 +10,8 @@ public interface NoticeRepository {
 
     Page<Notice> findAll(Pageable pageable);
 
+    Page<Notice> findAllByTitle(Pageable pageable, String title);
+
     Page<Notice> findVisible(Pageable pageable);
 
     Optional<Notice> findById(Long id);

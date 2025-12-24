@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
+@SuppressWarnings("unused")
 public interface JpaMemberRepository extends JpaRepository<Member, Long>, MemberRepository {
     // Member.roles 를 같이 조회
     @Override

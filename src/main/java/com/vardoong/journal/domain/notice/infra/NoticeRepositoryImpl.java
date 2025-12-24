@@ -22,6 +22,11 @@ public class NoticeRepositoryImpl implements NoticeRepository {
     }
 
     @Override
+    public Page<Notice> findAllByTitle(Pageable pageable, String title) {
+        return jpa.findAllByTitle_ValueContaining(pageable, title);
+    }
+
+    @Override
     public Page<Notice> findVisible(Pageable pageable) {
         Instant now = Instant.now();
         return jpa.findVisible(now, pageable);

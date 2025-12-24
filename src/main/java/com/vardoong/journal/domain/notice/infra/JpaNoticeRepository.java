@@ -14,6 +14,8 @@ import java.util.List;
 @Repository
 public interface JpaNoticeRepository extends JpaRepository<Notice, Long> {
 
+    Page<Notice> findAllByTitle_ValueContaining(Pageable pageable, String title);
+
     @Query("""
             select n
             from Notice n
