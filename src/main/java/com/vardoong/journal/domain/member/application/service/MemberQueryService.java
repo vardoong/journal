@@ -19,8 +19,13 @@ public class MemberQueryService {
 
     public Page<Member> getMembers(PageRequestDto pageRequestDto, MembersAdminRequest request) {
         Pageable pageable = pageRequestDto.toPageable(request.toSort());
+        String searchText = request.searchText();
 
-        return memberRepository.findAllBy(pageable);
+        if (searchText == null || searchText.isBlank()) {
+            return memberRepository.findAllBy(pageable);
+        } else {
+            return memberRepository.findAllByEmailOrName(pageable, searchText, searchText);
+        }
     }
 
     public Member getMember(Long memberId) {

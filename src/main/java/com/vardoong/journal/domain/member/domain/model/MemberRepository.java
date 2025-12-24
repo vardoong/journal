@@ -20,6 +20,25 @@ public interface MemberRepository {
     // roles까지 한 번에 가져오는 버전
     Page<Member> findAllBy(Pageable pageable);
 
+    @SuppressWarnings("java:S100")
+    Page<Member> findAllByEmail_ValueContainingOrNameContaining(
+            Pageable pageable,
+            String email,
+            String name
+    );
+
+    default Page<Member> findAllByEmailOrName(
+            Pageable pageable,
+            String email,
+            String name
+    ) {
+        return findAllByEmail_ValueContainingOrNameContaining(
+                pageable,
+                email,
+                name
+        );
+    }
+
     Member save(Member member);
 
     default Member findOrThrow(Long id) {

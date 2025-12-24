@@ -4,6 +4,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.data.domain.Sort;
 
 public record MembersAdminRequest(
+        @Schema(description = "검색어")
+        String searchText,
+
         @Schema(description = "정렬 필드", defaultValue = "CREATED_AT", example = "CREATED_AT")
         MemberSortType sort,
 
