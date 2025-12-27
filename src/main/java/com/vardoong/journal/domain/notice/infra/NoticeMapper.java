@@ -25,6 +25,8 @@ public interface NoticeMapper {
 
     List<NoticeSummaryAdminResponse> toListItemAdminResponse(List<Notice> notices);
 
+    @Mapping(source = "exposurePeriod.start", target = "exposureStartAt")
+    @Mapping(source = "exposurePeriod.end", target = "exposureEndAt")
     NoticeDetailResponse toNoticeResponse(Notice notice);
 
     @Mapping(source = "id", target = "noticeCommentId")
