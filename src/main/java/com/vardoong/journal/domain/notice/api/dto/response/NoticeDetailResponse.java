@@ -12,6 +12,9 @@ public record NoticeDetailResponse(
         @Schema(description = "공지사항 제목")
         String title,
 
+        @Schema(description = "공지사항 내용")
+        String content,
+
         @Schema(description = "고정 여부")
         boolean pinned,
 

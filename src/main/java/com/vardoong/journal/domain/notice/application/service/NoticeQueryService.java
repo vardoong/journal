@@ -49,11 +49,11 @@ public class NoticeQueryService {
         Notice notice = noticeRepository.findById(noticeId)
                 .orElseThrow(() -> new DomainNotFoundException("공지사항"));
 
-        if (notice.isDeleted()) {
+        if (!isAdmin && notice.isDeleted()) {
             throw new DomainStateException("삭제된 공지사항입니다.");
         }
 
-        if (!notice.getExposurePeriod().isActiveAt(Instant.now())) {
+        if (!isAdmin && !notice.getExposurePeriod().isActiveAt(Instant.now())) {
             throw new DomainStateException("비공개 처리된 공지사항입니다.");
         }
 
