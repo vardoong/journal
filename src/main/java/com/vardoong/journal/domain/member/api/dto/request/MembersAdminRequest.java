@@ -5,7 +5,7 @@ import org.springframework.data.domain.Sort;
 
 public record MembersAdminRequest(
         @Schema(description = "검색어")
-        String searchText,
+        String q,
 
         @Schema(description = "정렬 필드", defaultValue = "CREATED_AT", example = "CREATED_AT")
         MemberSortType sort,
