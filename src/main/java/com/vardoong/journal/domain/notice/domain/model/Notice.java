@@ -101,7 +101,7 @@ public class Notice extends BaseAuditEntity {
             this.pinned = pinned;
         }
 
-        if (exposureStartAt != null || exposureEndAt != null) {
+        if (exposureStartAt != null) {
             if (this.exposurePeriod == null) {
                 this.exposurePeriod = new ExposurePeriod(exposureStartAt, exposureEndAt);
             } else {

@@ -33,13 +33,9 @@ public class ExposurePeriod {
         this.end = end;
     }
 
-    /**
-     * 부분 변경용 – null 들어온 값은 기존 값 유지
-     */
     public ExposurePeriod change(Instant newStart, Instant newEnd) {
         Instant finalStart = newStart != null ? newStart : this.start;
-        Instant finalEnd = newEnd != null ? newEnd : this.end;
-        return new ExposurePeriod(finalStart, finalEnd); // 여기서 다시 검증
+        return new ExposurePeriod(finalStart, newEnd);
     }
 
     public boolean isActiveAt(Instant now) {
