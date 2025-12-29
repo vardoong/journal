@@ -9,21 +9,9 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
-import java.util.List;
 
 @Repository
-public interface JpaNoticeRepository extends JpaRepository<Notice, Long> {
-
-    Page<Notice> findAllByTitle_ValueContaining(Pageable pageable, String title);
-
-    @Query("""
-            select n
-            from Notice n
-            where n.deleted = false
-              and n.exposurePeriod.start <= :now
-              and (n.exposurePeriod.end is null or n.exposurePeriod.end >= :now)
-            """)
-    List<Notice> findVisible(@Param("now") Instant now);
+public interface NoticeJpaRepository extends JpaRepository<Notice, Long> {
 
     @Query(
             value = """

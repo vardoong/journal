@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 @SuppressWarnings("unused")
-public interface JpaMemberRepository extends JpaRepository<Member, Long>, MemberRepository {
+public interface MemberJpaRepository extends JpaRepository<Member, Long>, MemberRepository {
     // Member.roles 를 같이 조회
     @Override
     @EntityGraph(attributePaths = "roles")
