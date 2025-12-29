@@ -35,7 +35,7 @@ public class LoginUserDetailsService implements UserDetailsService {
 
         return new LoginUserDetails(
                 member.getId(),
-                member.getEmail().value(),
+                member.getEmail().getValue(),
                 member.getPassword(),
                 member.getStatus(),
                 member.isLocked(),

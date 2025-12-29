@@ -23,10 +23,10 @@ public interface MemberMapper {
     // --- VO → String 매핑 헬퍼 메서드들 ---
 
     default String map(Email email) {
-        return email == null ? null : email.value();
+        return email == null ? null : email.getValue();
     }
 
     default String map(MobileNo mobileNo) {
-        return mobileNo == null ? null : mobileNo.value();
+        return mobileNo == null ? null : mobileNo.getValue();
     }
 }

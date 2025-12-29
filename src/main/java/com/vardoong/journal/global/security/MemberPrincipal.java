@@ -13,7 +13,7 @@ public record MemberPrincipal(
     public static MemberPrincipal from(Member member, Collection<? extends GrantedAuthority> authorities) {
         return new MemberPrincipal(
                 member.getId(),
-                member.getEmail().value(),
+                member.getEmail().getValue(),
                 authorities
         );
     }
