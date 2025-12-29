@@ -9,6 +9,7 @@ import com.vardoong.journal.domain.notice.domain.model.Notice;
 import com.vardoong.journal.domain.notice.domain.model.NoticeComment;
 import com.vardoong.journal.domain.notice.domain.repository.NoticeCommentRepository;
 import com.vardoong.journal.domain.notice.domain.repository.NoticeRepository;
+import com.vardoong.journal.domain.notice.domain.repository.dto.NoticeAdminSearchCondition;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -35,13 +36,8 @@ public class NoticeQueryService {
     // [관리자] 전체 공지사항 목록
     public Page<Notice> getNotices(PageRequestDto pageRequestDto, NoticesAdminRequest request) {
         Pageable pageable = pageRequestDto.toPageable(request.toSort());
-        String q = request.q();
-
-        if (q == null || q.isBlank()) {
-            return noticeRepository.findAll(pageable);
-        } else {
-            return noticeRepository.findAllByTitle(pageable, q);
-        }
+        NoticeAdminSearchCondition condition = NoticeAdminSearchCondition.from(request);
+        return noticeRepository.search(pageable, condition);
     }
 
     @Transactional
