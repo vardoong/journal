@@ -18,9 +18,10 @@ public interface MemberJpaRepository extends JpaRepository<Member, Long>, Member
 
     @Override
     @EntityGraph(attributePaths = "roles")
-    Page<Member> findAllByEmail_ValueContainingOrNameContaining(
+    Page<Member> findAllByEmail_ValueContainingOrNameContainingOrNicknameContaining(
             Pageable pageable,
             String email,
-            String name
+            String name,
+            String nickname
     );
 }

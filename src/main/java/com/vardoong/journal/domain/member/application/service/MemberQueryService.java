@@ -24,7 +24,7 @@ public class MemberQueryService {
         if (q == null || q.isBlank()) {
             return memberRepository.findAllBy(pageable);
         } else {
-            return memberRepository.findAllByEmailOrName(pageable, q, q);
+            return memberRepository.findAllByEmailOrNameOrNickname(pageable, q, q, q);
         }
     }
 

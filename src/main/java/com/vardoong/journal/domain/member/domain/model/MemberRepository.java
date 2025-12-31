@@ -21,21 +21,24 @@ public interface MemberRepository {
     Page<Member> findAllBy(Pageable pageable);
 
     @SuppressWarnings("java:S100")
-    Page<Member> findAllByEmail_ValueContainingOrNameContaining(
+    Page<Member> findAllByEmail_ValueContainingOrNameContainingOrNicknameContaining(
             Pageable pageable,
             String email,
-            String name
+            String name,
+            String nickname
     );
 
-    default Page<Member> findAllByEmailOrName(
+    default Page<Member> findAllByEmailOrNameOrNickname(
             Pageable pageable,
             String email,
-            String name
+            String name,
+            String nickname
     ) {
-        return findAllByEmail_ValueContainingOrNameContaining(
+        return findAllByEmail_ValueContainingOrNameContainingOrNicknameContaining(
                 pageable,
                 email,
-                name
+                name,
+                nickname
         );
     }
 
